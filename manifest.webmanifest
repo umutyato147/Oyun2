@@ -1,0 +1,9 @@
+{
+  "name": "Business Empire: Richman Edition",
+  "short_name": "Richman Empire",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#080b10",
+  "theme_color": "#080b10",
+  "orientation": "portrait"
+}

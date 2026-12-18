@@ -1,0 +1,1214 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#080b10">
+<meta name="mobile-web-app-capable" content="yes">
+<title>Business Empire: Richman Edition — 100K Şirket, İmparatorluk & Piyasa</title>
+<style>
+  :root {
+    --bg: #080b10;
+    --surface: #111620;
+    --card: #151c29;
+    --card-border: #243044;
+    --primary: #00e676;
+    --primary-dim: rgba(0, 230, 118, 0.14);
+    --danger: #ff3d57;
+    --accent: #2979ff;
+    --gold: #ffd54f;
+    --gold-dim: rgba(255, 213, 79, 0.14);
+    --purple: #b388ff;
+    --cyan: #00e5ff;
+    --orange: #ff9100;
+    --text: #f3f6fb;
+    --muted: #8b9bb4;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; -webkit-tap-highlight-color: transparent; }
+  body { background: var(--bg); color: var(--text); padding-bottom: 92px; user-select: none; }
+
+  /* Richman Üst İmparatorluk Paneli */
+  .empire-header {
+    position: sticky; top: 0; z-index: 120;
+    background: linear-gradient(180deg, rgba(14, 20, 32, 0.98), rgba(9, 13, 20, 0.96));
+    backdrop-filter: blur(10px);
+    border-bottom: 1px solid var(--card-border);
+    padding: 10px 14px;
+  }
+  .empire-brand-row {
+    display: flex; justify-content: space-between; align-items: center;
+    margin-bottom: 6px; font-size: 11px;
+  }
+  .empire-title {
+    font-weight: 900; letter-spacing: 0.4px; color: var(--gold);
+    display: flex; align-items: center; gap: 6px;
+  }
+  .empire-rank-badge {
+    background: var(--gold-dim); border: 1px solid rgba(255, 213, 79, 0.4);
+    color: var(--gold); padding: 2px 8px; border-radius: 999px; font-weight: 800; font-size: 10px;
+  }
+  .top-row { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+  .balance-label { font-size: 10px; color: var(--muted); text-transform: uppercase; letter-spacing: 1px; }
+  .balance-val { font-size: 21px; font-weight: 900; color: var(--primary); margin: 1px 0; word-break: break-all; }
+  .lvl-pill {
+    background: rgba(41, 121, 255, 0.16); border: 1px solid rgba(41, 121, 255, 0.45);
+    color: #9dc2ff; padding: 5px 9px; border-radius: 9px; text-align: right; min-width: 104px;
+  }
+  .lvl-pill b { font-size: 12px; color: var(--text); display: block; }
+  .lvl-pill span { font-size: 10px; color: var(--muted); }
+  .xp-bar-wrap { width: 100%; height: 5px; background: #1c2536; border-radius: 99px; overflow: hidden; margin-top: 6px; }
+  .xp-bar-fill { height: 100%; width: 0%; background: linear-gradient(90deg, var(--accent), var(--gold), var(--primary)); transition: width 0.25s ease; }
+  .sub-stats { display: flex; justify-content: space-between; font-size: 11px; color: var(--muted); margin-top: 6px; gap: 6px; flex-wrap: wrap; }
+  .sub-stats span b { color: var(--text); }
+
+  .fng-box { background: #0e1420; border-bottom: 1px solid var(--card-border); padding: 7px 14px; }
+  .fng-top { display: flex; justify-content: space-between; align-items: center; font-size: 11px; margin-bottom: 4px; }
+  .fng-track {
+    width: 100%; height: 7px; border-radius: 99px; position: relative;
+    background: linear-gradient(90deg, #ff1744 0%, #ff9100 32%, #ffd600 55%, #76ff03 78%, #00e676 100%);
+  }
+  .fng-marker {
+    position: absolute; top: -3px; width: 13px; height: 13px; border-radius: 50%;
+    background: #ffffff; border: 2px solid #080b10; transform: translateX(-50%); transition: left 0.25s ease;
+  }
+
+  .news-ticker {
+    background: #0b1019; border-bottom: 1px solid var(--card-border);
+    padding: 6px 14px; font-size: 11px; color: var(--gold);
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+
+  .container { padding: 12px; max-width: 680px; margin: 0 auto; }
+  .tab-content { display: none; }
+  .tab-content.active { display: block; }
+
+  .card {
+    background: var(--card); border: 1px solid var(--card-border);
+    border-radius: 14px; padding: 13px; margin-bottom: 12px;
+    box-shadow: 0 6px 20px rgba(0,0,0,0.22);
+  }
+  .card-title { font-size: 14px; font-weight: 800; margin-bottom: 8px; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+
+  .kpi-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-bottom: 10px; }
+  .kpi-box {
+    background: #0f1522; border: 1px solid #1e293d; border-radius: 10px;
+    padding: 8px; font-size: 10px; color: var(--muted);
+  }
+  .kpi-box b { display: block; font-size: 12px; color: var(--text); margin-top: 2px; }
+
+  .click-zone { text-align: center; padding: 16px 10px; }
+  .big-btn {
+    width: 156px; height: 156px; border-radius: 50%;
+    background: radial-gradient(circle at 30% 25%, #ffd54f 0%, #00e676 48%, #007a3d 100%);
+    border: 6px solid #1c352c; color: #05130c;
+    font-size: 15px; font-weight: 900; cursor: pointer;
+    box-shadow: 0 0 32px rgba(0, 230, 118, 0.25);
+    transition: transform 0.06s; display: inline-flex; flex-direction: column;
+    align-items: center; justify-content: center;
+  }
+  .big-btn:active { transform: scale(0.93); }
+  .big-btn small { font-size: 11px; font-weight: 800; margin-top: 4px; }
+  .float-msg { min-height: 18px; font-size: 12px; font-weight: 800; margin-top: 10px; color: var(--gold); }
+  .ac-alert {
+    background: rgba(255, 61, 87, 0.16); border: 1px solid var(--danger);
+    color: #ff8a9b; border-radius: 8px; padding: 8px 10px; font-size: 11px; font-weight: 700;
+    margin-top: 8px; display: none;
+  }
+
+  .balance-bars { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-top: 8px; }
+  .bal-pill {
+    background: #0f141e; border: 1px solid #1e2738; border-radius: 9px;
+    padding: 7px 8px; font-size: 10px; color: var(--muted);
+  }
+  .bal-pill b { display: block; font-size: 11px; color: var(--text); margin-top: 2px; }
+
+  .btn {
+    background: var(--accent); color: #fff; border: none; border-radius: 9px;
+    padding: 8px 10px; font-size: 11px; font-weight: 800; cursor: pointer;
+  }
+  .btn:disabled { background: #242d3d; color: #5b6a82; cursor: not-allowed; }
+  .btn-green { background: var(--primary); color: #05160d; }
+  .btn-red { background: var(--danger); color: #fff; }
+  .btn-gold { background: var(--gold); color: #191300; }
+  .btn-purple { background: var(--purple); color: #12091f; }
+  .btn-cyan { background: var(--cyan); color: #03151a; }
+  .btn-orange { background: var(--orange); color: #1a0d00; }
+  .btn-sm { padding: 6px 8px; font-size: 11px; }
+  .btn-pair { display: flex; gap: 5px; align-items: center; flex-shrink: 0; }
+
+  .item-row {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 10px 0; border-bottom: 1px solid var(--card-border); gap: 8px;
+  }
+  .item-row:last-child { border-bottom: none; }
+  .item-row.locked { opacity: 0.56; }
+  .item-info { flex: 1; }
+  .item-info h4 { font-size: 13px; margin-bottom: 2px; }
+  .item-info p { font-size: 11px; color: var(--muted); }
+
+  .richman-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .rich-card {
+    background: #0f1522; border: 1px solid #223047; border-radius: 12px;
+    padding: 11px; display: flex; flex-direction: column; justify-content: space-between; gap: 8px;
+  }
+  .rich-card.owned { border-color: rgba(255, 213, 79, 0.55); background: rgba(255, 213, 79, 0.06); }
+  .rich-card h4 { font-size: 12px; color: var(--text); }
+  .rich-card p { font-size: 10px; color: var(--muted); line-height: 1.35; }
+  .rich-tag { font-size: 10px; font-weight: 800; color: var(--gold); }
+
+  .asset-list-card {
+    background: #0f1522; border: 1px solid var(--card-border);
+    border-radius: 11px; padding: 11px 12px; margin-bottom: 8px;
+    cursor: pointer; transition: border-color 0.15s, background 0.15s;
+    display: flex; justify-content: space-between; align-items: center; gap: 10px;
+  }
+  .asset-list-card:active { border-color: var(--gold); background: #162033; }
+  .asset-name { font-weight: 800; font-size: 14px; }
+  .badge { font-size: 10px; padding: 2px 6px; border-radius: 4px; font-weight: 800; margin-left: 4px; }
+  .badge-stock { background: rgba(41, 121, 255, 0.22); color: #7db2ff; }
+  .badge-crypto { background: rgba(255, 61, 87, 0.22); color: #ff7b8e; }
+  .badge-metal { background: rgba(0, 229, 255, 0.2); color: var(--cyan); }
+  .price-tag { font-size: 14px; font-weight: 900; }
+  .up { color: var(--primary); }
+  .down { color: var(--danger); }
+
+  .detail-view {
+    position: fixed; inset: 0; background: var(--bg); z-index: 260;
+    overflow-y: auto; padding: 14px 14px 44px 14px; display: none;
+  }
+  .detail-view.open { display: block; }
+  .detail-header {
+    display: flex; justify-content: space-between; align-items: center;
+    padding-bottom: 10px; border-bottom: 1px solid var(--card-border); margin-bottom: 12px;
+  }
+  .detail-price-big { font-size: 26px; font-weight: 900; margin: 4px 0; }
+  .tf-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-bottom: 8px; }
+  .trade-grid-5 { display: grid; grid-template-columns: repeat(5, 1fr); gap: 5px; margin-bottom: 8px; }
+  .trade-grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-bottom: 8px; }
+  .vol-box {
+    background: #0b1019; border: 1px solid #1d293e; border-radius: 9px;
+    padding: 8px 10px; margin: 8px 0; font-size: 11px; color: var(--muted);
+    display: grid; grid-template-columns: 1fr 1fr; gap: 6px;
+  }
+  .vol-box b { color: var(--text); display: block; font-size: 12px; margin-top: 2px; }
+  .pos-box {
+    background: rgba(255, 255, 255, 0.03); border: 1px solid #1f2a3d; border-radius: 9px;
+    padding: 9px 10px; margin: 8px 0; font-size: 11px;
+    display: grid; grid-template-columns: 1fr 1fr; gap: 6px;
+  }
+  .pos-box div span { color: var(--muted); display: block; font-size: 10px; }
+  .pos-box div b { font-size: 13px; }
+  .auto-order-box {
+    background: #0d131f; border: 1px dashed #2e3f5c; border-radius: 9px;
+    padding: 10px; margin-top: 10px; font-size: 11px; color: var(--muted);
+  }
+  .auto-order-row { display: grid; grid-template-columns: 1fr 1fr auto; gap: 6px; align-items: center; margin-top: 6px; }
+  .auto-order-row input {
+    width: 100%; background: #141d2e; border: 1px solid #2b3a54; color: var(--text);
+    border-radius: 7px; padding: 7px 8px; font-size: 12px;
+  }
+  .order-active-tag {
+    display: inline-block; margin-top: 6px; padding: 3px 7px; border-radius: 4px;
+    background: rgba(0, 229, 255, 0.14); color: var(--cyan); font-weight: 700; font-size: 10px;
+  }
+  .search-inp {
+    width: 100%; background: #0f1522; border: 1px solid var(--card-border);
+    color: var(--text); border-radius: 9px; padding: 8px 10px; font-size: 12px; margin-bottom: 10px;
+  }
+  .sub-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-bottom: 10px; }
+  .bot-controls { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-bottom: 10px; }
+  .bot-row {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 8px 10px; background: #0f1522; border-radius: 9px; margin-bottom: 6px;
+    border-left: 3px solid var(--card-border);
+  }
+  .bot-row.me { border-left-color: var(--primary); background: rgba(0, 230, 118, 0.12); }
+  .bot-row.top3 { border-left-color: var(--gold); }
+  .bot-rank { font-weight: 900; width: 66px; font-size: 12px; color: var(--muted); }
+  .bot-details { flex: 1; }
+  .bot-details div { font-size: 13px; font-weight: 800; }
+  .bot-details small { font-size: 10px; color: var(--muted); }
+
+  .nav {
+    position: fixed; bottom: 0; left: 0; right: 0;
+    background: #0d121c; border-top: 1px solid var(--card-border);
+    display: grid; grid-template-columns: repeat(7, 1fr);
+    padding: 6px 0 calc(6px + env(safe-area-inset-bottom)) 0; z-index: 200;
+  }
+  .nav button {
+    background: none; border: none; color: var(--muted);
+    font-size: 8.5px; font-weight: 800; display: flex; flex-direction: column;
+    align-items: center; gap: 2px; cursor: pointer;
+  }
+  .nav button.active { color: var(--gold); }
+  .nav button span { font-size: 15px; }
+
+  .modal-bg {
+    position: fixed; inset: 0; background: rgba(0,0,0,0.86);
+    display: none; align-items: center; justify-content: center; z-index: 320; padding: 14px;
+  }
+  .modal {
+    background: var(--card); border: 1px solid var(--card-border);
+    border-radius: 14px; padding: 16px; max-width: 440px; width: 100%;
+  }
+  .chart-canvas {
+    width: 100%; height: 215px; background: #090d14;
+    border: 1px solid #1e293d; border-radius: 10px; margin: 6px 0 8px 0; display: block;
+  }
+</style>
+</head>
+<body>
+
+<div class="empire-header">
+  <div class="empire-brand-row">
+    <div class="empire-title">👑 BUSINESS EMPIRE: RICHMAN EDITION</div>
+    <div class="empire-rank-badge" id="ui-empire-tier">Sokak Girişimcisi</div>
+  </div>
+  <div class="top-row">
+    <div>
+      <div class="balance-label">Nakit Bakiye</div>
+      <div class="balance-val" id="ui-cash">0,00 TL</div>
+    </div>
+    <div class="lvl-pill">
+      <b id="ui-player-lvl">SV. 1</b>
+      <span id="ui-lvl-next">Sonraki: 25 TL</span>
+    </div>
+  </div>
+  <div class="xp-bar-wrap"><div class="xp-bar-fill" id="ui-lvl-bar"></div></div>
+  <div class="sub-stats">
+    <span>Pasif: <b id="ui-passive">0,00 TL/sa</b></span>
+    <span>Servet: <b id="ui-networth">0,00 TL</b></span>
+    <span>Sıra: <b id="ui-rank">#100.001</b></span>
+  </div>
+</div>
+
+<div class="fng-box">
+  <div class="fng-top">
+    <span style="color:var(--muted); font-weight:700;">Piyasa Risk & Duygu Endeksi</span>
+    <span id="ui-fng-label" style="font-weight:800; color:var(--gold);">Nötr • 50 / 100</span>
+  </div>
+  <div class="fng-track"><div class="fng-marker" id="ui-fng-marker" style="left:50%;"></div></div>
+</div>
+
+<div class="news-ticker" id="ui-ticker">Business Empire: Richman Edition • 100K Şirket, Banka, Lüks Mülkler, 10 Ticaret Yükseltmesi, Arz Bazlı Alım & MAX aktif!</div>
+
+<div class="container">
+  <!-- TAB 1: ÜRETİM & 10 TİCARET YÜKSELTMESİ -->
+  <div id="tab-click" class="tab-content active">
+    <div class="card click-zone">
+      <button class="big-btn" id="btn-mine" onclick="doClick()">
+        SERMAYE ÜRET
+        <small id="ui-click-power">+0,01 TL / tık</small>
+      </button>
+      <div class="float-msg" id="ui-click-fx"></div>
+      <div class="ac-alert" id="ui-ac-alert">⚠️ Oto tıklayıcı kullanıyorsun! (1-25 ms hız tespit edildi)</div>
+      <p style="font-size:11px; color:var(--muted); margin-top:6px;">
+        Tıklama Gücü Sv.: <b id="ui-click-lvl" style="color:var(--text)">1</b> / 50 • Genel Seviye: <b id="ui-click-gen-lvl" style="color:#8ab8ff">1</b>
+      </p>
+    </div>
+
+    <div class="card">
+      <div class="card-title">
+        <span>📊 İmparatorluk Gelir Dağılımı</span>
+        <span style="font-size:11px; color:var(--cyan)" id="ui-candle-countdown">Mum: 60s</span>
+      </div>
+      <div class="balance-bars">
+        <div class="bal-pill"><span>Fabrika</span><b id="ui-src-biz">0,00 TL/sa</b></div>
+        <div class="bal-pill"><span>Temettü</span><b id="ui-src-div">0,00 TL/sa</b></div>
+        <div class="bal-pill"><span>Madencilik</span><b id="ui-src-rig">0,00 TL/sa</b></div>
+        <div class="bal-pill"><span>Mülk/Banka</span><b id="ui-src-emp">0,00 TL/sa</b></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">
+        <span>Tıklama Gücü (50 Seviye)</span>
+        <span style="font-size:12px; color:var(--gold)" id="ui-next-click">Sonraki: 0,02 TL</span>
+      </div>
+      <div class="btn-pair">
+        <button class="btn btn-green" style="flex:1" id="btn-up-click" onclick="upgradeClick()">Yükselt</button>
+        <button class="btn btn-gold" id="btn-up-click-max" onclick="upgradeClickMax()">MAX</button>
+      </div>
+    </div>
+
+    <div class="card" style="border-color: rgba(179, 136, 255, 0.45);">
+      <div class="card-title">
+        <span style="color:var(--purple)">⚡ Kritik & Çift Vuruş</span>
+        <span style="font-size:11px; color:var(--purple)">Özel Modül</span>
+      </div>
+      <div class="item-row">
+        <div class="item-info">
+          <h4>Kritik Vuruş (Sv. <span id="ui-crit-lvl">0</span>/20)</h4>
+          <p>Şans: <b id="ui-crit-chance">%0</b> • Çarpan: <b id="ui-crit-mult">3x</b></p>
+        </div>
+        <div class="btn-pair">
+          <button class="btn btn-purple btn-sm" id="btn-up-crit" onclick="upgradeCrit()">Yükselt</button>
+          <button class="btn btn-gold btn-sm" id="btn-up-crit-max" onclick="upgradeCritMax()">MAX</button>
+        </div>
+      </div>
+      <div class="item-row">
+        <div class="item-info">
+          <h4>Çift Vuruş (Sv. <span id="ui-dbl-lvl">0</span>/20)</h4>
+          <p>Şans: <b id="ui-dbl-chance">%0</b> • Tek tıkta <b>2x</b> vuruş</p>
+        </div>
+        <div class="btn-pair">
+          <button class="btn btn-purple btn-sm" id="btn-up-dbl" onclick="upgradeDouble()">Yükselt</button>
+          <button class="btn btn-gold btn-sm" id="btn-up-dbl-max" onclick="upgradeDoubleMax()">MAX</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="card" style="border-color: rgba(0, 229, 255, 0.4);">
+      <div class="card-title">
+        <span style="color:var(--cyan)">📈 Ticaret Yükseltmeleri (10 Modül)</span>
+        <span style="font-size:11px; color:var(--gold)" id="ui-fee-info">Komisyon: %0,60</span>
+      </div>
+      <div id="trade-upgrades-list"></div>
+    </div>
+  </div>
+
+  <!-- TAB 2: FABRİKA -->
+  <div id="tab-biz" class="tab-content">
+    <div class="card">
+      <div class="card-title">
+        <span>Tesisler & Fabrikalar (MAX Alım)</span>
+        <span style="font-size:11px; color:var(--primary)">Kapalıyken kazandırır</span>
+      </div>
+      <div id="biz-list"></div>
+    </div>
+  </div>
+
+  <!-- TAB 3: İMPARATORLUK (RICHMAN BANKA, MÜLK, FİLO, PRESTİJ) -->
+  <div id="tab-empire" class="tab-content">
+    <div class="kpi-grid">
+      <div class="kpi-box"><span>Banka Kasası</span><b id="ui-bank-bal">0,00 TL</b></div>
+      <div class="kpi-box"><span>Banka Faizi</span><b id="ui-bank-rate" style="color:var(--primary)">%12/sa</b></div>
+      <div class="kpi-box"><span>Mülk/Filo Gelir</span><b id="ui-prop-inc" style="color:var(--gold)">0,00 TL/sa</b></div>
+      <div class="kpi-box"><span>Prestij Hissesi</span><b id="ui-prestige-pts" style="color:var(--purple)">0</b></div>
+    </div>
+
+    <div class="card" style="border-color: rgba(255, 213, 79, 0.45);">
+      <div class="card-title"><span style="color:var(--gold)">🏦 Richman Özel Bankası</span></div>
+      <p style="font-size:11px; color:var(--muted); margin-bottom:8px;">
+        Bankadaki paran faizle büyür ve yutma/piyasa şoklarında korunur.
+      </p>
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:6px;">
+        <button class="btn btn-green" onclick="bankDepositPct(0.5)">%50 Yatır</button>
+        <button class="btn btn-gold" onclick="bankDepositPct(1)">Tümünü Yatır</button>
+        <button class="btn btn-cyan" onclick="bankWithdrawPct(0.5)">%50 Çek</button>
+        <button class="btn btn-red" onclick="bankWithdrawPct(1)">Tümünü Çek</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title"><span>🏰 Lüks Mülkler, Yatlar & Filo</span><span style="font-size:11px; color:var(--gold)">İmparatorluk</span></div>
+      <div class="richman-grid" id="empire-properties-list"></div>
+    </div>
+
+    <div class="card" style="border-color: rgba(179, 136, 255, 0.5);">
+      <div class="card-title"><span style="color:var(--purple)">💎 Richman Prestij (İmparatorluk Yeniden Doğuşu)</span></div>
+      <p style="font-size:11px; color:var(--muted); margin-bottom:8px;" id="ui-prestige-info">
+        Servetin büyüdükçe kalıcı Prestij Hissesi kazanır; her hisse tüm gelirine +%5 bonus verir.
+      </p>
+      <button class="btn btn-purple" style="width:100%" id="btn-do-prestige" onclick="doPrestige()">👑 Prestij Yap & Kalıcı Çarpan Kazan</button>
+    </div>
+  </div>
+
+  <!-- TAB 4: 100.000 ŞİRKET -->
+  <div id="tab-stocks" class="tab-content">
+    <div class="card" style="padding:10px 12px;">
+      <div style="font-size:11px; color:var(--muted); line-height:1.45;">
+        <b>100.000 Şirket = 100.000 Rakip:</b> Bir şirketin %100'ünü yuttuğunda sahibi bot kalıcı silinir ve boşalan sayfa sayısı otomatik düşer.
+      </div>
+    </div>
+    <input type="number" class="search-inp" id="stock-search-id" placeholder="🔎 Şirket numarasıyla git (1 - 100000)..." oninput="jumpStockSearch()">
+    <div style="display:flex; gap:6px; margin-bottom:10px; align-items:center;">
+      <button class="btn btn-sm" style="background:#262e3d;" onclick="changeStockPage(-1)">◀ Önceki</button>
+      <span style="flex:1; text-align:center; font-size:11px; color:var(--muted);" id="ui-stock-page-info">Sayfa 1 / 4000</span>
+      <button class="btn btn-sm" style="background:#262e3d;" onclick="changeStockPage(1)">Sonraki ▶</button>
+    </div>
+    <div style="display:flex; justify-content:space-between; font-size:11px; color:var(--muted); margin-bottom:8px;">
+      <span>Kalan Şirket: <b id="ui-alive-companies" style="color:var(--primary)">100.000</b></span>
+      <span>Yutulan: <b id="ui-eaten-companies" style="color:var(--gold)">0</b></span>
+    </div>
+    <div id="stocks-list"></div>
+  </div>
+
+  <!-- TAB 5: KRİPTO -->
+  <div id="tab-crypto" class="tab-content">
+    <div class="sub-tabs">
+      <button class="btn btn-green" id="subbtn-crypto-mkt" onclick="switchCryptoSub('mkt')">🪙 Kripto Piyasa (36 Coin)</button>
+      <button class="btn btn-purple" id="subbtn-crypto-mine" onclick="switchCryptoSub('mine')">⛏️ Kripto Madenciliği</button>
+    </div>
+    <div id="crypto-mkt-panel">
+      <input type="text" class="search-inp" id="crypto-search" placeholder="🔎 Coin ara (BTC, ETH, SOL, PEPE, DOGE...)" oninput="renderMarkets()">
+      <div id="crypto-list"></div>
+    </div>
+    <div id="crypto-mine-panel" style="display:none;">
+      <div class="card">
+        <div class="card-title"><span style="color:var(--purple)">⛏️ Kripto Madencilik Rigleri</span></div>
+        <div id="mining-rigs-list"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB 6: DEĞERLİ MADENLER -->
+  <div id="tab-metals" class="tab-content">
+    <div class="card" style="padding:10px 12px;">
+      <div style="font-size:11px; color:var(--muted);"><b>Altın & Değerli Madenler:</b> 1 dakikalık mum grafik ve 1 aylık harita ile arz bazlı işlem.</div>
+    </div>
+    <div id="metals-list"></div>
+  </div>
+
+  <!-- TAB 7: 100.000 RAKİP -->
+  <div id="tab-bots" class="tab-content">
+    <div class="card">
+      <div class="card-title">
+        <span>100.000 Canlı Rakip</span>
+        <span style="font-size:11px; color:var(--gold)" id="ui-bot-count-lbl">100.000 Aktif</span>
+      </div>
+      <div style="font-size:11px; color:var(--muted); margin-bottom:8px;">
+        Elenen / Yutulan Rakip: <b id="ui-eaten-count" style="color:var(--primary)">0</b>
+      </div>
+      <div class="bot-controls">
+        <button class="btn btn-green btn-sm" onclick="setBotView('around')">🎯 Sıramın Etrafı</button>
+        <button class="btn btn-gold btn-sm" onclick="setBotView('top')">👑 İlk 30 Balina</button>
+      </div>
+      <div style="display:flex; gap:6px; margin-bottom:10px; align-items:center;">
+        <button class="btn btn-sm" style="background:#262e3d;" onclick="changeBotPage(-1)">◀ Önceki</button>
+        <span style="flex:1; text-align:center; font-size:11px; color:var(--muted);" id="ui-bot-page-info">Sayfa 1</span>
+        <button class="btn btn-sm" style="background:#262e3d;" onclick="changeBotPage(1)">Sonraki ▶</button>
+      </div>
+      <div id="bot-list"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ÖZEL VARLIK / ŞİRKET / KRİPTO İŞLEM SAYFASI -->
+<div class="detail-view" id="asset-detail-view">
+  <div class="detail-header">
+    <div>
+      <div style="display:flex; align-items:center; gap:6px;">
+        <h2 id="dv-code" style="font-size:19px;">BTC</h2>
+        <span id="dv-badge" class="badge badge-crypto">KRİPTO</span>
+      </div>
+      <div id="dv-name" style="font-size:12px; color:var(--muted);">Bitcoin</div>
+    </div>
+    <button class="btn btn-sm" style="background:#262e3d;" onclick="closeDetailView()">← Geri Dön</button>
+  </div>
+  <div class="card">
+    <div style="display:flex; justify-content:space-between; align-items:flex-end; margin-bottom:8px;">
+      <div>
+        <div style="font-size:10px; color:var(--muted);">ANLIK FİYAT (1 DK MUM)</div>
+        <div class="detail-price-big" id="dv-price">0,00 TL</div>
+      </div>
+      <div style="text-align:right;">
+        <div id="dv-diff" style="font-size:14px; font-weight:800;">%0,00</div>
+        <div id="dv-next-candle" style="font-size:10px; color:var(--cyan);">Yeni mum: 60s</div>
+      </div>
+    </div>
+    <div class="tf-tabs">
+      <button class="btn btn-green btn-sm" id="tf-btn-1m" onclick="setChartTF('1m')">🕯️ 1 Dakikalık Mum (Canlı)</button>
+      <button class="btn btn-sm" style="background:#262e3d;" id="tf-btn-1M" onclick="setChartTF('1M')">📅 1 Aylık Harita (30 Gün)</button>
+    </div>
+    <canvas id="dv-canvas" class="chart-canvas" width="420" height="215"></canvas>
+    <div style="display:flex; justify-content:space-between; font-size:10px; color:var(--muted); margin-bottom:8px;">
+      <span id="dv-ohlc">A: - | Y: - | D: - | K: -</span>
+      <span>Sarı: Ort. Maliyet</span>
+    </div>
+    <div class="vol-box">
+      <div>Toplam Arz / Rezerv<b id="dv-total">0</b></div>
+      <div>Kalan Satılabilir<b id="dv-rem" style="color:var(--cyan)">0</b></div>
+      <div>Elindeki Miktar<b id="dv-owned">0</b></div>
+      <div>Sahiplik / Hakimiyet<b id="dv-own-pct">%0</b></div>
+    </div>
+    <div class="pos-box" id="dv-pos-box" style="display:none;">
+      <div><span>Ortalama Maliyetin</span><b id="dv-avg" style="color:var(--gold)">0 TL</b></div>
+      <div style="text-align:right"><span>Anlık Kâr / Zarar</span><b id="dv-pnl">0 TL</b></div>
+    </div>
+    <div id="dv-owner-info" style="font-size:11px; color:var(--muted); margin-bottom:8px;"></div>
+    <div id="dv-takeover-wrap"></div>
+    <div style="font-size:11px; color:var(--muted); margin:6px 0 4px 0; font-weight:700;">🟢 PİYASA ARZINA GÖRE ALIM</div>
+    <div class="trade-grid-5">
+      <button class="btn btn-green btn-sm" id="dv-btn-buy1" onclick="tradeActive('buy1')">1 Al</button>
+      <button class="btn btn-green btn-sm" id="dv-btn-buy25" onclick="tradeActive('buy25')">Arz %25</button>
+      <button class="btn btn-green btn-sm" id="dv-btn-buy50" onclick="tradeActive('buy50')">Arz %50</button>
+      <button class="btn btn-green btn-sm" id="dv-btn-buy75" onclick="tradeActive('buy75')">Arz %75</button>
+      <button class="btn btn-gold btn-sm" id="dv-btn-buymax" onclick="tradeActive('buyMax')">MAX Arz</button>
+    </div>
+    <div id="dv-buy-limit-msg" style="font-size:11px; color:var(--danger); font-weight:700; min-height:15px; margin-bottom:6px;"></div>
+    <div style="font-size:11px; color:var(--muted); margin:6px 0 4px 0; font-weight:700;">🔴 SATIŞ İŞLEMLERİ</div>
+    <div class="trade-grid-3">
+      <button class="btn btn-red btn-sm" id="dv-btn-sell25" onclick="tradeActive('sell25')">%25 Sat</button>
+      <button class="btn btn-red btn-sm" id="dv-btn-sell50" onclick="tradeActive('sell50')">%50 Sat</button>
+      <button class="btn btn-red btn-sm" id="dv-btn-sellall" onclick="tradeActive('sellAll')">Tümü Sat</button>
+    </div>
+    <div class="auto-order-box">
+      <b>🤖 Otomatik Al / Sat Emri (TL)</b>
+      <div class="auto-order-row">
+        <input id="dv-buy-below" type="number" step="any" placeholder="Şunun altı Al">
+        <input id="dv-sell-above" type="number" step="any" placeholder="Şunun üstü Sat">
+        <button class="btn btn-cyan btn-sm" onclick="saveDetailAutoOrder()">Kaydet</button>
+      </div>
+      <div id="dv-order-status"></div>
+    </div>
+  </div>
+</div>
+
+<div class="modal-bg" id="offline-modal">
+  <div class="modal" style="text-align:center; border-color:var(--gold);">
+    <h3 style="color:var(--gold); margin-bottom:8px;">İmparatorluk Sen Yokken Çalıştı!</h3>
+    <p id="offline-text" style="font-size:13px; color:var(--muted); margin-bottom:14px; line-height:1.4;"></p>
+    <button class="btn btn-gold" style="width:100%" onclick="closeOffline()">Kasaya Aktar</button>
+  </div>
+</div>
+
+<div class="nav">
+  <button class="active" onclick="switchTab('click', this)"><span>⚡</span>Üretim</button>
+  <button onclick="switchTab('biz', this)"><span>🏭</span>Fabrika</button>
+  <button onclick="switchTab('empire', this)"><span>👑</span>İmparator</button>
+  <button onclick="switchTab('stocks', this)"><span>📈</span>100K Şirket</button>
+  <button onclick="switchTab('crypto', this)"><span>🪙</span>Kripto</button>
+  <button onclick="switchTab('metals', this)"><span>💎</span>Maden</button>
+  <button onclick="switchTab('bots', this)"><span>🐋</span>100K</button>
+</div>
+
+<script>
+const TOTAL_BOTS = 100000;
+const BASE_FEE_RATE = 0.006;
+const MAX_OFFLINE_SEC = 86400;
+const CANDLE_INTERVAL_SEC = 60;
+const STOCKS_PER_PAGE = 25;
+const BOTS_PER_PAGE = 30;
+
+function fmt(n) {
+  if (!isFinite(n)) return '0,00 TL';
+  if (Math.abs(n) < 1000) return n.toLocaleString('tr-TR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' TL';
+  const units = ['', 'Bin', 'Milyon', 'Milyar', 'Trilyon', 'Katrilyon', 'Kentilyon', 'Sekstilyon'];
+  let idx = 0, val = Math.abs(n);
+  while (val >= 1000 && idx < units.length - 1) { val /= 1000; idx++; }
+  return (n < 0 ? '-' : '') + val.toLocaleString('tr-TR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' ' + units[idx] + ' TL';
+}
+function fmtNum(q, unit = '') {
+  if (q <= 0) return '0' + (unit ? ' ' + unit : '');
+  let s = q < 1 ? q.toLocaleString('tr-TR', { minimumFractionDigits: 4, maximumFractionDigits: 4 })
+    : (q < 100 ? q.toLocaleString('tr-TR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : Math.floor(q).toLocaleString('tr-TR'));
+  return s + (unit ? ' ' + unit : '');
+}
+
+const clickLevels = [];
+for (let i = 0; i < 50; i++) {
+  if (i === 0) clickLevels.push(0.01);
+  else if (i === 49) clickLevels.push(5000);
+  else {
+    const rawVal = 0.01 * Math.pow(5000 / 0.01, i / 49);
+    const step = rawVal < 1 ? 0.01 : (rawVal < 10 ? 0.05 : (rawVal < 100 ? 0.5 : (rawVal < 1000 ? 5 : 25)));
+    clickLevels.push(Number(Math.max(clickLevels[i - 1] + 0.01, Math.round(rawVal / step) * step).toFixed(2)));
+  }
+}
+
+function generateCandles(basePrice, count, vol) {
+  const arr = [];
+  let p = basePrice * (0.85 + Math.random() * 0.30);
+  for (let i = 0; i < count; i++) {
+    const o = p, c = Math.max(0.05, o * (1 + (Math.random() - 0.500) * vol * 2));
+    const h = Math.max(o, c) * (1 + Math.random() * vol * 0.8);
+    const l = Math.max(0.04, Math.min(o, c) * (1 - Math.random() * vol * 0.8));
+    arr.push({ o, h, l, c }); p = c;
+  }
+  return arr;
+}
+
+const TRADE_UPGRADE_DEFS = [
+  { id: 0, name: 'VIP Komisyon İndirimi', desc: 'Alım-satım komisyonunu düşürür (-%0,05/sv)', baseCost: 500, mult: 2.2, maxLvl: 10 },
+  { id: 1, name: 'Temettü Çarpanı', desc: 'Hisse temettü gelirini artırır (+%15/sv)', baseCost: 1200, mult: 2.3, maxLvl: 10 },
+  { id: 2, name: 'Yağmacı Anlaşması', desc: 'Şirket yutma ganimetini artırır (+%12/sv)', baseCost: 2500, mult: 2.4, maxLvl: 10 },
+  { id: 3, name: 'Tesis Verimliliği', desc: 'Tüm fabrika gelirlerini artırır (+%10/sv)', baseCost: 4000, mult: 2.45, maxLvl: 10 },
+  { id: 4, name: 'Madencilik Optimizasyonu', desc: 'Rig kazım hızını artırır (+%12/sv)', baseCost: 7500, mult: 2.5, maxLvl: 10 },
+  { id: 5, name: 'Satış Kâr Primi', desc: 'Satışlardan ekstra kâr primi (+%2/sv)', baseCost: 15000, mult: 2.6, maxLvl: 10 },
+  { id: 6, name: 'Düşük Kayma Motoru', desc: 'Alımlarda fiyat kaymasını azaltır (-%6/sv)', baseCost: 30000, mult: 2.7, maxLvl: 10 },
+  { id: 7, name: 'Balina İndirimi', desc: 'Tesis kurma/yükseltme maliyetini düşürür (-%3/sv)', baseCost: 60000, mult: 2.8, maxLvl: 10 },
+  { id: 8, name: 'Vergi Kalkanı', desc: 'Ek komisyon muafiyeti sağlar (-%0,01/sv)', baseCost: 120000, mult: 2.9, maxLvl: 10 },
+  { id: 9, name: 'Küresel Borsa Hakimiyeti', desc: 'Tüm pasif gelirlere bonus (+%8/sv)', baseCost: 250000, mult: 3.1, maxLvl: 10 }
+];
+
+const EMPIRE_PROPERTY_DEFS = [
+  { id: 'penthouse', name: 'Boğaz Penthouse', desc: 'Lüks rezidans kira geliri', cost: 250000, hourly: 18000 },
+  { id: 'yacht', name: 'Süper Yat Filosu', desc: 'Özel yat kiralama imparatorluğu', cost: 2500000, hourly: 165000 },
+  { id: 'jet', name: 'Özel Jet Havayolu', desc: 'VIP charter gelir akışı', cost: 35000000, hourly: 2200000 },
+  { id: 'island', name: 'Özel Ada & Resort', desc: 'Küresel tatil köyü kazancı', cost: 500000000, hourly: 32000000 }
+];
+
+let botWealths = new Float64Array(TOTAL_BOTS);
+let botEliminated = new Uint8Array(TOTAL_BOTS);
+let stockPrices = new Float64Array(TOTAL_BOTS);
+let stockPrevPrices = new Float64Array(TOTAL_BOTS);
+let stockSupplies = new Float64Array(TOTAL_BOTS);
+
+const firstNames = ['Demir','Kaan','Selim','Atlas','Mert','Kuzey','Bora','Alparslan','Emir','Yavuz','Aylin','Defne','Zeynep','Ece','Melis','Asya','İrem','Deren','Sarp','Kerem','Baran','Eren','Tuna','Aras'];
+const lastNames = ['Kaya','Yılmaz','Demirci','Soylu','Karahan','Aksoy','Öztürk','Arslan','Çelik','Yıldırım','Koç','Sabancı','Eczacı','Zorlu','Aydın','Şahin','Tekin','Erdoğan','Kılıç','Polat','Kurt','Doğan'];
+const sectors = ['Holding','Enerji','Teknoloji','Otomotiv','Savunma','Finans','Gıda','Lojistik','Madencilik','İnşaat','Sağlık','Tekstil','Telekom','Kimya','Havacılık'];
+
+function getBotName(idx) { return `${firstNames[idx % firstNames.length]} ${lastNames[(idx * 13) % lastNames.length]} #${idx + 1}`; }
+function getCompanyCode(idx) { return `SRK${idx + 1}`; }
+function getCompanyName(idx) { return `${lastNames[(idx * 7) % lastNames.length]} ${sectors[idx % sectors.length]} A.Ş. #${idx + 1}`; }
+
+function init100kWorld() {
+  for (let i = 0; i < TOTAL_BOTS; i++) {
+    const norm = (TOTAL_BOTS - 1 - i) / (TOTAL_BOTS - 1);
+    botWealths[i] = 0.25 * Math.pow(10, norm * 16.2);
+    botEliminated[i] = 0;
+    const sp = Math.max(0.50, 1.50 * Math.pow(10, norm * 4.5));
+    stockPrices[i] = sp; stockPrevPrices[i] = sp;
+    stockSupplies[i] = 1000 + Math.floor(norm * 50000);
+  }
+}
+
+function getAliveIds() {
+  const arr = [];
+  for (let i = 0; i < TOTAL_BOTS; i++) if (!botEliminated[i]) arr.push(i);
+  return arr;
+}
+function getPlayerRank(nw) {
+  let higher = 0;
+  for (let i = 0; i < TOTAL_BOTS; i++) if (!botEliminated[i] && botWealths[i] > nw) higher++;
+  return higher + 1;
+}
+function getLevelThreshold(lvl) { return lvl <= 1 ? 0 : 25 * Math.pow(2.15, lvl - 2); }
+function getPlayerLevelInfo(nw) {
+  let lvl = 1;
+  while (lvl < 100 && nw >= getLevelThreshold(lvl + 1)) lvl++;
+  const currThresh = getLevelThreshold(lvl), nextThresh = lvl < 100 ? getLevelThreshold(lvl + 1) : currThresh * 2;
+  const pct = lvl >= 100 ? 100 : Math.max(0, Math.min(100, ((nw - currThresh) / Math.max(1, nextThresh - currThresh)) * 100));
+  return { lvl, nextThresh, pct };
+}
+function getEmpireTierName(nw) {
+  if (nw >= 1e15) return 'Küresel İmparator';
+  if (nw >= 1e12) return 'Trilyoner Baron';
+  if (nw >= 1e9) return 'Milyarder Balina';
+  if (nw >= 1e6) return 'Holding Patronu';
+  if (nw >= 50000) return 'Yatırımcı';
+  return 'Sokak Girişimcisi';
+}
+
+function defaultFixedAssets() {
+  const cryptos = [
+    ['BTC','Bitcoin',3200000,21000000,19750000],['ETH','Ethereum',115000,120000000,118500000],
+    ['SOL','Solana',6400,580000000,470000000],['BNB','BNB Chain',21500,150000000,145000000],
+    ['XRP','Ripple',82,100000000000,57000000000],['ADA','Cardano',34,45000000000,35000000000],
+    ['DOGE','Dogecoin',12.5,145000000000,144200000000],['AVAX','Avalanche',1150,720000000,405000000],
+    ['TRX','TRON',8.4,87000000000,86200000000],['DOT','Polkadot',245,1500000000,1420000000],
+    ['LINK','Chainlink',680,1000000000,626000000],['LTC','Litecoin',3650,84000000,75000000],
+    ['BCH','Bitcoin Cash',16200,21000000,19800000],['UNI','Uniswap',420,1000000000,600000000],
+    ['ATOM','Cosmos',215,450000000,390000000],['NEAR','NEAR Protocol',198,1200000000,1120000000],
+    ['POL','Polygon',19,10000000000,8100000000],['TON','Toncoin',210,5100000000,2540000000],
+    ['SUI','Sui Network',142,10000000000,2900000000],['APT','Aptos',365,1120000000,530000000],
+    ['ARB','Arbitrum',32,10000000000,4100000000],['OP','Optimism',68,4290000000,1250000000],
+    ['XLM','Stellar',14.2,50000000000,30000000000],['ETC','Ethereum Classic',960,210700000,149000000],
+    ['FIL','Filecoin',175,2000000000,610000000],['ICP','Internet Computer',390,525000000,472000000],
+    ['HBAR','Hedera',9.8,50000000000,37600000000],['VET','VeChain',1.85,86700000000,80900000000],
+    ['ALGO','Algorand',11.4,10000000000,8300000000],['AAVE','Aave Protocol',8900,16000000,15000000],
+    ['RENDER','Render Network',280,536000000,517000000],['INJ','Injective',840,100000000,98000000],
+    ['PEPE','Pepe Coin',0.55,420690000000,420000000000],['SHIB','Shiba Inu',0.85,589000000000,580000000000],
+    ['XMR','Monero',6900,18500000,18400000],['TAO','Bittensor',18500,21000000,7400000]
+  ].map(c => ({
+    id: c[0], name: c[1], type: 'crypto', unit: c[0], price: c[2], prevPrice: c[2],
+    totalSupply: c[3], circulating: c[4], owned: 0, avgCost: 0, buyBelow: null, sellAbove: null,
+    candles1m: generateCandles(c[2], 32, 0.024), candles1M: generateCandles(c[2], 30, 0.075), currCandle: null
+  }));
+  const metals = [
+    ['ALTIN','Altın (24K Külçe)','gr',3450,244000000000,212000000000],
+    ['GUMUS','Gümüş (Saf Külçe)','gr',42,1740000000000,1480000000000],
+    ['PLATIN','Platin (Endüstriyel)','gr',1380,69000000000,8200000000],
+    ['ELMAS','Sertifikalı Elmas','kt',185000,4500000000,1250000000]
+  ].map(m => ({
+    id: m[0], name: m[1], type: 'metal', unit: m[2], price: m[3], prevPrice: m[3],
+    totalSupply: m[4], circulating: m[5], owned: 0, avgCost: 0, buyBelow: null, sellAbove: null,
+    candles1m: generateCandles(m[3], 32, 0.012), candles1M: generateCandles(m[3], 30, 0.045), currCandle: null
+  }));
+  return [...cryptos, ...metals];
+}
+
+let state = {
+  cash: 0.00,
+  bankBalance: 0.00,
+  prestigePoints: 0,
+  properties: { penthouse: 0, yacht: 0, jet: 0, island: 0 },
+  clickLevel: 0, critLevel: 0, doubleLevel: 0,
+  tradeUpgrades: [0,0,0,0,0,0,0,0,0,0],
+  totalClicks: 0, eatenBots: 0, eliminatedBotIds: [], stockPositions: {},
+  highestLevelSeen: 1, fearGreed: 50, marketRegime: 'neutral', regimeTimer: 25, candleTick: 0,
+  lastSave: Date.now(), maxTimestamp: Date.now(), botEpochSec: 0,
+  businesses: [
+    { id: 0, reqLvl: 1, name: 'Bisiklet Kiralama Noktası', baseCost: 2, baseHourly: 2.5, owned: false, capLevel: 1 },
+    { id: 1, reqLvl: 2, name: 'Mahalle Marketi', baseCost: 45, baseHourly: 35, owned: false, capLevel: 1 },
+    { id: 2, reqLvl: 4, name: 'Taksi Durağı & Filo', baseCost: 900, baseHourly: 620, owned: false, capLevel: 1 },
+    { id: 3, reqLvl: 6, name: 'Rezidans & İş Merkezi', baseCost: 14000, baseHourly: 8800, owned: false, capLevel: 1 },
+    { id: 4, reqLvl: 8, name: 'Tekstil Fabrikası', baseCost: 220000, baseHourly: 130000, owned: false, capLevel: 1 },
+    { id: 5, reqLvl: 11, name: 'Otomotiv Fabrikası', baseCost: 4500000, baseHourly: 2500000, owned: false, capLevel: 1 },
+    { id: 6, reqLvl: 14, name: 'Liman & Lojistik Terminali', baseCost: 120000000, baseHourly: 64000000, owned: false, capLevel: 1 },
+    { id: 7, reqLvl: 17, name: 'Çip & Mikroişlemci Tesisi', baseCost: 3500000000, baseHourly: 1800000000, owned: false, capLevel: 1 },
+    { id: 8, reqLvl: 20, name: 'Enerji Rafinerisi', baseCost: 95000000000, baseHourly: 48000000000, owned: false, capLevel: 1 },
+    { id: 9, reqLvl: 24, name: 'Uzay Madenciliği Üssü', baseCost: 2500000000000, baseHourly: 1200000000000, owned: false, capLevel: 1 }
+  ],
+  assets: defaultFixedAssets(),
+  rigs: [
+    { id: 'btc_rig', coinId: 'BTC', name: 'BTC ASIC Madenci Çiftliği', baseCost: 500000, coinPerSec: 0.000025, count: 0 },
+    { id: 'eth_rig', coinId: 'ETH', name: 'ETH GPU Doğrulayıcı Kümesi', baseCost: 85000, coinPerSec: 0.0008, count: 0 },
+    { id: 'sol_rig', coinId: 'SOL', name: 'SOL Yüksek Hızlı Node', baseCost: 25000, coinPerSec: 0.015, count: 0 }
+  ]
+};
+
+let activeDetail = null, chartTF = '1m', activeStockCandles = {}, stockPage = 0, botViewMode = 'around', botPage = 0;
+let lastClickTime = 0, fastClickStreak = 0, acAlertTimer = null;
+
+function getPrestigeMult() { return 1 + (state.prestigePoints * 0.05); }
+function getFeeRate() { return Math.max(0, BASE_FEE_RATE - (state.tradeUpgrades[0]*0.0005) - (state.tradeUpgrades[8]*0.0001)); }
+function getDividendMult() { return 1 + (state.tradeUpgrades[1] * 0.15); }
+function getLootMult() { return 1 + (state.tradeUpgrades[2] * 0.12); }
+function getBizMult() { return 1 + (state.tradeUpgrades[3] * 0.10); }
+function getRigMult() { return 1 + (state.tradeUpgrades[4] * 0.12); }
+function getSellBonusMult() { return 1 + (state.tradeUpgrades[5] * 0.02); }
+function getSlippageMult() { return Math.max(0.35, 1 - (state.tradeUpgrades[6] * 0.06)); }
+function getBizCostMult() { return Math.max(0.65, 1 - (state.tradeUpgrades[7] * 0.03)); }
+function getGlobalPassiveMult() { return (1 + (state.tradeUpgrades[9] * 0.08)) * getPrestigeMult(); }
+function getTradeUpgradeCost(id) { const d = TRADE_UPGRADE_DEFS[id]; return d.baseCost * Math.pow(d.mult, state.tradeUpgrades[id] || 0); }
+
+function ensureCurrCandle(obj, price) {
+  if (!obj.currCandle) obj.currCandle = { o: price, h: price, l: price, c: price };
+  obj.currCandle.c = price;
+  if (price > obj.currCandle.h) obj.currCandle.h = price;
+  if (price < obj.currCandle.l) obj.currCandle.l = price;
+}
+function getStockCandleData(botId) {
+  if (!activeStockCandles[botId]) {
+    const p = stockPrices[botId];
+    activeStockCandles[botId] = { candles1m: generateCandles(p, 32, 0.018), candles1M: generateCandles(p, 30, 0.065), currCandle: { o: p, h: p, l: p, c: p } };
+  }
+  return activeStockCandles[botId];
+}
+
+function loadGame() {
+  init100kWorld();
+  const raw = localStorage.getItem('borsa_balinasi_v4_final');
+  if (raw) {
+    try {
+      const p = JSON.parse(raw);
+      state.cash = p.cash ?? 0;
+      state.bankBalance = p.bankBalance ?? 0;
+      state.prestigePoints = p.prestigePoints ?? 0;
+      if (p.properties) state.properties = { ...state.properties, ...p.properties };
+      state.clickLevel = Math.min(49, p.clickLevel ?? 0);
+      state.critLevel = Math.min(20, p.critLevel ?? 0);
+      state.doubleLevel = Math.min(20, p.doubleLevel ?? 0);
+      if (Array.isArray(p.tradeUpgrades) && p.tradeUpgrades.length === 10) state.tradeUpgrades = p.tradeUpgrades.map(v => Math.min(10, Math.max(0, v || 0)));
+      state.totalClicks = p.totalClicks ?? 0;
+      state.eatenBots = p.eatenBots ?? 0;
+      state.eliminatedBotIds = Array.isArray(p.eliminatedBotIds) ? p.eliminatedBotIds : [];
+      state.eliminatedBotIds.forEach(id => { if (id >= 0 && id < TOTAL_BOTS) botEliminated[id] = 1; });
+      state.stockPositions = p.stockPositions || {};
+      state.highestLevelSeen = p.highestLevelSeen ?? 1;
+      state.fearGreed = Math.max(0, Math.min(100, p.fearGreed ?? 50));
+      state.lastSave = p.lastSave ?? Date.now();
+      state.maxTimestamp = Math.max(p.maxTimestamp ?? 0, state.lastSave);
+      state.botEpochSec = p.botEpochSec ?? 0;
+      if (Array.isArray(p.businesses)) p.businesses.forEach(ob => { const tb = state.businesses.find(b => b.id === ob.id); if (tb) { tb.owned = Boolean(ob.owned || ob.count); tb.capLevel = Math.max(1, ob.capLevel || ob.count || 1); } });
+      if (Array.isArray(p.assets)) p.assets.forEach(oa => { const ta = state.assets.find(a => a.id === oa.id); if (ta) { ta.price = oa.price ?? ta.price; ta.prevPrice = oa.prevPrice ?? ta.price; ta.circulating = Math.min(ta.totalSupply, oa.circulating ?? ta.circulating); ta.owned = Math.min(ta.totalSupply, oa.owned ?? 0); ta.avgCost = oa.avgCost ?? (ta.owned > 0 ? ta.price : 0); ta.buyBelow = oa.buyBelow ?? null; ta.sellAbove = oa.sellAbove ?? null; } });
+      if (Array.isArray(p.rigs)) p.rigs.forEach(or => { const tr = state.rigs.find(r => r.id === or.id); if (tr) tr.count = or.count ?? 0; });
+    } catch (e) {}
+  }
+  state.assets.forEach(a => ensureCurrCandle(a, a.price));
+  const now = Date.now();
+  if (now >= state.maxTimestamp) {
+    const diffSec = Math.min(MAX_OFFLINE_SEC, Math.max(0, Math.floor((now - state.maxTimestamp) / 1000)));
+    if (diffSec > 10) {
+      const earned = (getTotalHourlyIncome() / 3600) * diffSec;
+      if (earned > 0.01) {
+        state.cash += earned;
+        document.getElementById('offline-text').innerHTML = `İmparatorluğun <b>${Math.floor(diffSec/60)} dk</b> boyunca çalıştı.<br><br><b style="font-size:18px; color:var(--gold)">+${fmt(earned)}</b>`;
+        document.getElementById('offline-modal').style.display = 'flex';
+      }
+    }
+    state.maxTimestamp = now;
+  }
+  state.lastSave = now;
+}
+function closeOffline() { document.getElementById('offline-modal').style.display = 'none'; saveGame(); renderAll(); }
+function saveGame() {
+  const now = Date.now(); state.lastSave = now; if (now > state.maxTimestamp) state.maxTimestamp = now;
+  localStorage.setItem('borsa_balinasi_v4_final', JSON.stringify(state));
+}
+
+function getClickPower() { return clickLevels[state.clickLevel] * getPrestigeMult(); }
+function getClickUpgradeCost() { return state.clickLevel >= 49 ? Infinity : clickLevels[state.clickLevel] * 22 * Math.pow(1.22, state.clickLevel); }
+function getCritChance() { return Math.min(0.60, state.critLevel * 0.03); }
+function getCritMult() { return 3 + Math.floor(state.critLevel / 5); }
+function getDoubleChance() { return Math.min(0.60, state.doubleLevel * 0.03); }
+function getCritUpgradeCost() { return 50 * Math.pow(2.15, state.critLevel); }
+function getDoubleUpgradeCost() { return 75 * Math.pow(2.2, state.doubleLevel); }
+function getBizHourly(b) { return b.owned ? b.baseHourly * Math.pow(1.38, b.capLevel - 1) * getBizMult() : 0; }
+function getBizActionCost(b) { return (b.owned ? b.baseCost * 1.8 * Math.pow(1.48, b.capLevel - 1) : b.baseCost) * getBizCostMult(); }
+function getRigCost(r) { return r.baseCost * Math.pow(1.55, r.count); }
+function getPropCost(def) { return def.cost * Math.pow(1.45, state.properties[def.id] || 0); }
+
+function getIncomeBreakdown() {
+  const gm = getGlobalPassiveMult();
+  const biz = state.businesses.reduce((s, b) => s + getBizHourly(b), 0) * gm;
+  const div = Object.entries(state.stockPositions).reduce((s, [id, pos]) => {
+    const i = parseInt(id, 10); if (botEliminated[i]) return s;
+    return s + (pos.owned * stockPrices[i] * 0.04 * getDividendMult());
+  }, 0) * gm;
+  const rig = state.rigs.reduce((s, r) => {
+    const coin = state.assets.find(a => a.id === r.coinId);
+    if (!coin || coin.circulating >= coin.totalSupply) return s;
+    return s + (r.count * r.coinPerSec * getRigMult() * 3600 * coin.price);
+  }, 0) * gm;
+  const prop = EMPIRE_PROPERTY_DEFS.reduce((s, d) => s + ((state.properties[d.id] || 0) * d.hourly), 0) * gm;
+  const bank = state.bankBalance * 0.12;
+  return { biz, div, rig, emp: prop + bank, prop, bank, total: biz + div + rig + prop + bank };
+}
+function getTotalHourlyIncome() { return getIncomeBreakdown().total; }
+function getPortfolioValue() {
+  let v = state.assets.reduce((s, a) => s + (a.owned * a.price), 0) + state.bankBalance;
+  for (const [id, pos] of Object.entries(state.stockPositions)) {
+    const i = parseInt(id, 10); if (!botEliminated[i]) v += pos.owned * stockPrices[i];
+  }
+  return v;
+}
+function getNetWorth() { return state.cash + getPortfolioValue(); }
+
+function bankDepositPct(pct) { const amt = state.cash * pct; if (amt > 0.01) { state.cash -= amt; state.bankBalance += amt; saveGame(); renderAll(); } }
+function bankWithdrawPct(pct) { const amt = state.bankBalance * pct; if (amt > 0.01) { state.bankBalance -= amt; state.cash += amt; saveGame(); renderAll(); } }
+function buyProperty(id) {
+  const def = EMPIRE_PROPERTY_DEFS.find(d => d.id === id); if (!def) return;
+  const c = getPropCost(def); if (state.cash < c) return;
+  state.cash -= c; state.properties[id] = (state.properties[id] || 0) + 1; saveGame(); renderAll();
+}
+function getPrestigeGain() {
+  const nw = getNetWorth();
+  if (nw < 1e7) return 0;
+  return Math.max(0, Math.floor(Math.log10(nw / 1e6) * 2) - state.prestigePoints);
+}
+function doPrestige() {
+  const gain = getPrestigeGain(); if (gain <= 0) return;
+  state.prestigePoints += gain;
+  state.cash = 0; state.bankBalance = 0; state.clickLevel = 0; state.critLevel = 0; state.doubleLevel = 0;
+  state.tradeUpgrades = [0,0,0,0,0,0,0,0,0,0];
+  state.properties = { penthouse: 0, yacht: 0, jet: 0, island: 0 };
+  state.stockPositions = {};
+  state.businesses.forEach(b => { b.owned = false; b.capLevel = 1; });
+  state.rigs.forEach(r => r.count = 0);
+  state.assets.forEach(a => { a.owned = 0; a.avgCost = 0; });
+  saveGame(); renderAll();
+}
+
+function showAutoClickerWarning() {
+  const el = document.getElementById('ui-ac-alert'); el.style.display = 'block';
+  document.getElementById('ui-click-fx').innerText = 'OTO TIKLAYICI ENGELLENDİ!';
+  if (acAlertTimer) clearTimeout(acAlertTimer);
+  acAlertTimer = setTimeout(() => { el.style.display = 'none'; }, 1800);
+}
+function doClick() {
+  const now = performance.now();
+  if (lastClickTime > 0) { const dt = now - lastClickTime; fastClickStreak = (dt >= 0.5 && dt <= 25) ? fastClickStreak + 1 : Math.max(0, fastClickStreak - 1); }
+  lastClickTime = now;
+  if (fastClickStreak >= 3) { showAutoClickerWarning(); return; }
+  let hits = Math.random() < getDoubleChance() ? 2 : 1, totalGain = 0, anyCrit = false;
+  for (let h = 0; h < hits; h++) { let g = getClickPower(); if (Math.random() < getCritChance()) { g *= getCritMult(); anyCrit = true; } totalGain += g; }
+  state.cash += totalGain; state.totalClicks += hits;
+  document.getElementById('ui-click-fx').innerText = (hits===2?'ÇİFT VURUŞ • ':'')+(anyCrit?'KRİTİK • ':'')+`+${fmt(totalGain)}`;
+  updateTopBar(); renderClickTab();
+}
+function upgradeClick() { const c = getClickUpgradeCost(); if (state.cash >= c && state.clickLevel < 49) { state.cash -= c; state.clickLevel++; saveGame(); renderAll(); } }
+function upgradeClickMax() { let b = 0; while (state.clickLevel < 49 && state.cash >= getClickUpgradeCost()) { state.cash -= getClickUpgradeCost(); state.clickLevel++; b++; } if (b) { saveGame(); renderAll(); } }
+function upgradeCrit() { const c = getCritUpgradeCost(); if (state.cash >= c && state.critLevel < 20) { state.cash -= c; state.critLevel++; saveGame(); renderAll(); } }
+function upgradeCritMax() { let b = 0; while (state.critLevel < 20 && state.cash >= getCritUpgradeCost()) { state.cash -= getCritUpgradeCost(); state.critLevel++; b++; } if (b) { saveGame(); renderAll(); } }
+function upgradeDouble() { const c = getDoubleUpgradeCost(); if (state.cash >= c && state.doubleLevel < 20) { state.cash -= c; state.doubleLevel++; saveGame(); renderAll(); } }
+function upgradeDoubleMax() { let b = 0; while (state.doubleLevel < 20 && state.cash >= getDoubleUpgradeCost()) { state.cash -= getDoubleUpgradeCost(); state.doubleLevel++; b++; } if (b) { saveGame(); renderAll(); } }
+function upgradeTrade(id) { const d = TRADE_UPGRADE_DEFS[id]; if (state.tradeUpgrades[id] >= d.maxLvl) return; const c = getTradeUpgradeCost(id); if (state.cash < c) return; state.cash -= c; state.tradeUpgrades[id]++; saveGame(); renderAll(); }
+function upgradeTradeMax(id) { const d = TRADE_UPGRADE_DEFS[id]; let b = 0; while (state.tradeUpgrades[id] < d.maxLvl && state.cash >= getTradeUpgradeCost(id)) { state.cash -= getTradeUpgradeCost(id); state.tradeUpgrades[id]++; b++; } if (b) { saveGame(); renderAll(); } }
+
+function buyOrUpgradeBiz(id) { const { lvl } = getPlayerLevelInfo(getNetWorth()), b = state.businesses[id]; if (lvl < b.reqLvl) return; const c = getBizActionCost(b); if (state.cash < c) return; state.cash -= c; if (!b.owned) { b.owned = true; b.capLevel = 1; } else b.capLevel++; saveGame(); renderAll(); }
+function buyOrUpgradeBizMax(id) { const { lvl } = getPlayerLevelInfo(getNetWorth()), b = state.businesses[id]; if (lvl < b.reqLvl) return; let bought = 0; while (bought < 500 && state.cash >= getBizActionCost(b)) { state.cash -= getBizActionCost(b); if (!b.owned) { b.owned = true; b.capLevel = 1; } else b.capLevel++; bought++; } if (bought) { saveGame(); renderAll(); } }
+function buyRig(rigId) { const r = state.rigs.find(x => x.id === rigId); if (!r) return; const c = getRigCost(r); if (state.cash < c) return; state.cash -= c; r.count++; saveGame(); renderAll(); }
+function buyRigMax(rigId) { const r = state.rigs.find(x => x.id === rigId); if (!r) return; let bought = 0; while (bought < 500 && state.cash >= getRigCost(r)) { state.cash -= getRigCost(r); r.count++; bought++; } if (bought) { saveGame(); renderAll(); } }
+
+function tradeActive(mode) { if (!activeDetail) return; if (activeDetail.kind === 'asset') tradeFixedAsset(activeDetail.id, mode); else tradeStock100k(activeDetail.id, mode); }
+function tradeFixedAsset(idx, mode, isAuto = false) {
+  const a = state.assets[idx]; if (!a) return;
+  const fee = getFeeRate(), slip = getSlippageMult(), buyableRem = Math.max(0, a.totalSupply - a.owned);
+  a.prevPrice = a.price;
+  if (mode.startsWith('buy')) {
+    if (buyableRem <= 0.000001 || state.cash <= 0.01) return;
+    let targetQty = mode==='buy1'?Math.min(1,buyableRem):mode==='buy25'?buyableRem*0.25:mode==='buy50'?buyableRem*0.50:mode==='buy75'?buyableRem*0.75:buyableRem;
+    let qty = Math.min(targetQty, (state.cash / (1 + fee)) / a.price, buyableRem);
+    if (qty <= 0.000001) return;
+    a.avgCost = ((a.owned * a.avgCost) + (qty * a.price)) / (a.owned + qty);
+    a.owned = Math.min(a.totalSupply, a.owned + qty);
+    state.cash = Math.max(0, state.cash - qty * a.price * (1 + fee));
+    a.price = Math.max(0.05, a.price * (1 + Math.min(0.12, (qty / Math.max(1, a.totalSupply * 0.1)) * 0.08 * slip)));
+    ensureCurrCandle(a, a.price);
+  } else {
+    if (a.owned <= 0) return;
+    let qty = mode==='sell25'?a.owned*0.25:mode==='sell50'?a.owned*0.50:a.owned;
+    state.cash += qty * a.price * (1 - fee) * getSellBonusMult();
+    a.owned = Math.max(0, a.owned - qty); if (a.owned <= 0.000001) { a.owned = 0; a.avgCost = 0; }
+    a.price = Math.max(0.05, a.price * Math.max(0.75, 1 - Math.min(0.12, (qty / Math.max(1, a.totalSupply * 0.1)) * 0.09)));
+    ensureCurrCandle(a, a.price);
+  }
+  if (!isAuto) { saveGame(); renderAll(); if (activeDetail && activeDetail.kind==='asset' && activeDetail.id===idx) renderDetailView(); }
+}
+function tradeStock100k(botId, mode, isAuto = false) {
+  if (botEliminated[botId]) return;
+  const fee = getFeeRate(), slip = getSlippageMult();
+  if (!state.stockPositions[botId]) state.stockPositions[botId] = { owned: 0, avgCost: 0, buyBelow: null, sellAbove: null };
+  const pos = state.stockPositions[botId], supply = stockSupplies[botId], price = stockPrices[botId], buyableRem = Math.max(0, supply - pos.owned);
+  stockPrevPrices[botId] = price;
+  if (mode.startsWith('buy')) {
+    if (buyableRem < 1 || state.cash <= 0.01) return;
+    let targetQty = mode==='buy1'?1:mode==='buy25'?Math.max(1,Math.floor(buyableRem*0.25)):mode==='buy50'?Math.max(1,Math.floor(buyableRem*0.50)):mode==='buy75'?Math.max(1,Math.floor(buyableRem*0.75)):Math.floor(buyableRem);
+    let qty = Math.min(targetQty, Math.floor((state.cash / (1 + fee)) / price), Math.floor(buyableRem));
+    if (qty < 1) return;
+    pos.avgCost = ((pos.owned * pos.avgCost) + (qty * price)) / (pos.owned + qty);
+    pos.owned = Math.min(supply, pos.owned + qty);
+    state.cash = Math.max(0, state.cash - qty * price * (1 + fee));
+    stockPrices[botId] = Math.max(0.50, price * (1 + Math.min(0.15, (qty / supply) * 0.12 * slip)));
+  } else {
+    if (pos.owned < 1) return;
+    let qty = mode==='sell25'?Math.max(1,Math.floor(pos.owned*0.25)):mode==='sell50'?Math.max(1,Math.floor(pos.owned*0.50)):pos.owned;
+    state.cash += qty * price * (1 - fee) * getSellBonusMult();
+    pos.owned = Math.max(0, pos.owned - qty); if (pos.owned < 1) { pos.owned = 0; pos.avgCost = 0; }
+    stockPrices[botId] = Math.max(0.50, price * Math.max(0.75, 1 - Math.min(0.15, (qty / supply) * 0.12)));
+  }
+  ensureCurrCandle(getStockCandleData(botId), stockPrices[botId]);
+  if (!isAuto) { saveGame(); renderAll(); if (activeDetail && activeDetail.kind==='stock' && activeDetail.id===botId) renderDetailView(); }
+}
+function takeoverStock100k(botId) {
+  if (botEliminated[botId]) return;
+  const pos = state.stockPositions[botId]; if (!pos || pos.owned < stockSupplies[botId]) return;
+  const loot = ((botWealths[botId] * 0.65) + (stockPrices[botId] * stockSupplies[botId] * 0.25)) * getLootMult();
+  state.cash += loot; botEliminated[botId] = 1; state.eliminatedBotIds.push(botId); state.eatenBots++; delete state.stockPositions[botId];
+  setTicker(`👑 ${getCompanyName(botId)} YUTULDU! Ganimet: +${fmt(loot)}`);
+  closeDetailView(); saveGame(); renderAll();
+}
+function saveDetailAutoOrder() {
+  if (!activeDetail) return;
+  const bVal = parseFloat(document.getElementById('dv-buy-below').value), sVal = parseFloat(document.getElementById('dv-sell-above').value);
+  const b = (!isNaN(bVal) && bVal > 0) ? bVal : null, s = (!isNaN(sVal) && sVal > 0) ? sVal : null;
+  if (activeDetail.kind === 'asset') { state.assets[activeDetail.id].buyBelow = b; state.assets[activeDetail.id].sellAbove = s; }
+  else { if (!state.stockPositions[activeDetail.id]) state.stockPositions[activeDetail.id] = { owned: 0, avgCost: 0, buyBelow: null, sellAbove: null }; state.stockPositions[activeDetail.id].buyBelow = b; state.stockPositions[activeDetail.id].sellAbove = s; }
+  saveGame(); renderDetailView();
+}
+function clearDetailAutoOrder() {
+  if (!activeDetail) return;
+  if (activeDetail.kind === 'asset') { state.assets[activeDetail.id].buyBelow = null; state.assets[activeDetail.id].sellAbove = null; }
+  else if (state.stockPositions[activeDetail.id]) { state.stockPositions[activeDetail.id].buyBelow = null; state.stockPositions[activeDetail.id].sellAbove = null; }
+  saveGame(); renderDetailView();
+}
+
+function simulateMarketStep(seconds = 1, updateUI = true) {
+  state.cash += (getTotalHourlyIncome() / 3600) * seconds;
+  state.botEpochSec += seconds; state.candleTick += seconds;
+  state.rigs.forEach(r => { if (r.count <= 0) return; const c = state.assets.find(a => a.id === r.coinId); if (!c) return; const m = Math.min(Math.max(0, c.totalSupply - c.circulating), r.count * r.coinPerSec * getRigMult() * seconds); if (m > 0) { c.owned = Math.min(c.totalSupply, c.owned + m); c.circulating += m; } });
+  state.regimeTimer -= seconds; if (state.regimeTimer <= 0) { const r = Math.random(); state.marketRegime = r < 0.35 ? 'bear' : (r < 0.70 ? 'bull' : 'neutral'); state.regimeTimer = 20 + Math.floor(Math.random() * 20); }
+  const drift = state.marketRegime === 'bull' ? 0.0020 : (state.marketRegime === 'bear' ? -0.0024 : 0);
+  state.assets.forEach(a => { a.prevPrice = a.price; a.price = Math.max(0.05, a.price * (1 + (Math.random() - 0.500) * (a.type==='crypto'?0.025:0.011) + drift)); ensureCurrCandle(a, a.price); if (a.buyBelow !== null && a.price <= a.buyBelow && state.cash > 1) tradeFixedAsset(state.assets.indexOf(a), 'buy25', true); if (a.sellAbove !== null && a.price >= a.sellAbove && a.owned > 0) tradeFixedAsset(state.assets.indexOf(a), 'sellAll', true); });
+  if (activeDetail && activeDetail.kind === 'stock' && !botEliminated[activeDetail.id]) { const id = activeDetail.id; stockPrevPrices[id] = stockPrices[id]; stockPrices[id] = Math.max(0.50, stockPrices[id] * (1 + (Math.random() - 0.500) * 0.015 + drift)); ensureCurrCandle(getStockCandleData(id), stockPrices[id]); }
+  if (state.candleTick >= CANDLE_INTERVAL_SEC) {
+    state.candleTick = 0;
+    state.assets.forEach(a => { if (a.currCandle) { a.candles1m.push({ ...a.currCandle }); if (a.candles1m.length > 40) a.candles1m.shift(); } a.currCandle = { o: a.price, h: a.price, l: a.price, c: a.price }; });
+    for (const [id, cd] of Object.entries(activeStockCandles)) { const bi = parseInt(id, 10); if (cd.currCandle) { cd.candles1m.push({ ...cd.currCandle }); if (cd.candles1m.length > 40) cd.candles1m.shift(); } const p = stockPrices[bi]; cd.currCandle = { o: p, h: p, l: p, c: p }; }
+  }
+  if (updateUI) { renderAll(); if (activeDetail) renderDetailView(); }
+}
+
+function setTicker(msg) { document.getElementById('ui-ticker').innerText = msg; }
+function setChartTF(tf) { chartTF = tf; document.getElementById('tf-btn-1m').className = tf==='1m'?'btn btn-green btn-sm':'btn btn-sm'; document.getElementById('tf-btn-1M').className = tf==='1M'?'btn btn-green btn-sm':'btn btn-sm'; renderDetailView(); }
+function openAssetDetail(idx) { activeDetail = { kind: 'asset', id: idx }; const a = state.assets[idx]; document.getElementById('dv-buy-below').value = a.buyBelow ?? ''; document.getElementById('dv-sell-above').value = a.sellAbove ?? ''; document.getElementById('asset-detail-view').classList.add('open'); renderDetailView(); }
+function openStockDetail(botId) { if (botEliminated[botId]) return; activeDetail = { kind: 'stock', id: botId }; const pos = state.stockPositions[botId] || {}; document.getElementById('dv-buy-below').value = pos.buyBelow ?? ''; document.getElementById('dv-sell-above').value = pos.sellAbove ?? ''; document.getElementById('asset-detail-view').classList.add('open'); renderDetailView(); }
+function closeDetailView() { activeDetail = null; document.getElementById('asset-detail-view').classList.remove('open'); }
+
+function drawCandlestickChart(canvas, candles, avgCost) {
+  const ctx = canvas.getContext('2d'), W = canvas.width, H = canvas.height;
+  ctx.clearRect(0, 0, W, H); if (!candles || !candles.length) return;
+  let minV = Infinity, maxV = -Infinity;
+  candles.forEach(c => { if (c.l < minV) minV = c.l; if (c.h > maxV) maxV = c.h; });
+  if (avgCost > 0) { minV = Math.min(minV, avgCost); maxV = Math.max(maxV, avgCost); }
+  minV *= 0.992; maxV *= 1.008;
+  const range = Math.max(0.0001, maxV - minV), getY = v => H - 16 - ((v - minV) / range) * (H - 32);
+  ctx.strokeStyle = '#1b2230'; ctx.lineWidth = 1;
+  for (let g = 1; g <= 3; g++) { const gy = (H / 4) * g; ctx.beginPath(); ctx.moveTo(0, gy); ctx.lineTo(W, gy); ctx.stroke(); }
+  const slotW = (W - 16) / candles.length, bodyW = Math.max(3, slotW * 0.62);
+  candles.forEach((c, i) => {
+    const cx = 8 + i * slotW + slotW / 2, isBull = c.c >= c.o, color = isBull ? '#00e676' : '#ff3d57';
+    ctx.strokeStyle = color; ctx.fillStyle = color; ctx.lineWidth = 1.4;
+    ctx.beginPath(); ctx.moveTo(cx, getY(c.h)); ctx.lineTo(cx, getY(c.l)); ctx.stroke();
+    const yO = getY(c.o), yC = getY(c.c);
+    ctx.fillRect(cx - bodyW / 2, Math.min(yO, yC), bodyW, Math.max(2, Math.abs(yC - yO)));
+  });
+  if (avgCost > 0) { const ay = getY(avgCost); ctx.save(); ctx.setLineDash([5, 4]); ctx.strokeStyle = '#ffd600'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(0, ay); ctx.lineTo(W, ay); ctx.stroke(); ctx.restore(); }
+}
+
+function renderDetailView() {
+  if (!activeDetail) return;
+  let code, name, badgeText, badgeCls, price, prevPrice, totalSupply, owned, avgCost, unit, ownerText = '', canTakeover = false, isDiscrete = false, candles1m, candles1M, currCandle, buyBelow = null, sellAbove = null;
+  if (activeDetail.kind === 'asset') {
+    const a = state.assets[activeDetail.id]; code = a.id; name = a.name; unit = a.unit; badgeText = a.type==='crypto'?'KRİPTO':'MADEN'; badgeCls = a.type==='crypto'?'badge-crypto':'badge-metal';
+    price = a.price; prevPrice = a.prevPrice; totalSupply = a.totalSupply; owned = a.owned; avgCost = a.avgCost; candles1m = a.candles1m; candles1M = a.candles1M; currCandle = a.currCandle; buyBelow = a.buyBelow; sellAbove = a.sellAbove;
+  } else {
+    const id = activeDetail.id; if (botEliminated[id]) { closeDetailView(); return; }
+    isDiscrete = true; unit = 'lot'; code = getCompanyCode(id); name = getCompanyName(id); badgeText = 'ŞİRKET'; badgeCls = 'badge-stock';
+    price = stockPrices[id]; prevPrice = stockPrevPrices[id]; totalSupply = stockSupplies[id];
+    const pos = state.stockPositions[id] || { owned: 0, avgCost: 0, buyBelow: null, sellAbove: null };
+    owned = pos.owned; avgCost = pos.avgCost; buyBelow = pos.buyBelow; sellAbove = pos.sellAbove;
+    ownerText = `Şirket Sahibi: ${getBotName(id)} (${fmt(botWealths[id])})`; canTakeover = owned >= totalSupply;
+    const cd = getStockCandleData(id); candles1m = cd.candles1m; candles1M = cd.candles1M; currCandle = cd.currCandle;
+  }
+  const buyableRem = Math.max(0, totalSupply - owned), diffPct = ((price - prevPrice) / Math.max(0.0001, prevPrice)) * 100;
+  document.getElementById('dv-code').innerText = code; document.getElementById('dv-name').innerText = name;
+  const bEl = document.getElementById('dv-badge'); bEl.className = 'badge ' + badgeCls; bEl.innerText = badgeText;
+  document.getElementById('dv-price').innerText = fmt(price);
+  const dEl = document.getElementById('dv-diff'); dEl.innerText = `${diffPct>=0?'▲':'▼'} %${Math.abs(diffPct).toFixed(2)}`; dEl.className = diffPct>=0?'up':'down';
+  document.getElementById('dv-next-candle').innerText = `Yeni mum: ${CANDLE_INTERVAL_SEC - state.candleTick}s`;
+  document.getElementById('dv-total').innerText = fmtNum(totalSupply, unit); document.getElementById('dv-rem').innerText = fmtNum(buyableRem, unit);
+  document.getElementById('dv-owned').innerText = fmtNum(owned, unit); document.getElementById('dv-own-pct').innerText = '%' + ((owned / totalSupply) * 100).toFixed(2);
+  const posBox = document.getElementById('dv-pos-box');
+  if (owned > 0 && avgCost > 0) { posBox.style.display = 'grid'; document.getElementById('dv-avg').innerText = fmt(avgCost); const pnl = (price - avgCost) * owned, pct = ((price - avgCost) / avgCost) * 100; const pEl = document.getElementById('dv-pnl'); pEl.innerText = `${pnl>=0?'+':''}${fmt(pnl)} (%${pct.toFixed(1)})`; pEl.style.color = pnl>=0?'var(--primary)':'var(--danger)'; } else posBox.style.display = 'none';
+  document.getElementById('dv-owner-info').innerText = ownerText;
+  document.getElementById('dv-takeover-wrap').innerHTML = canTakeover ? `<button class="btn btn-gold" style="width:100%; margin-bottom:10px;" onclick="takeoverStock100k(${activeDetail.id})">👑 %100 HİSSE SENDE! ŞİRKETİ VE BOTU SİL</button>` : '';
+  const exhausted = buyableRem <= (isDiscrete ? 0.99 : 0.000001);
+  ['dv-btn-buy1','dv-btn-buy25','dv-btn-buy50','dv-btn-buy75','dv-btn-buymax'].forEach(id => { document.getElementById(id).disabled = exhausted || state.cash <= 0.01; });
+  document.getElementById('dv-buy-limit-msg').innerText = exhausted ? '⚠️ Tüm arz sende!' : '';
+  ['dv-btn-sell25','dv-btn-sell50','dv-btn-sellall'].forEach(id => { document.getElementById(id).disabled = owned <= 0.000001; });
+  const ordEl = document.getElementById('dv-order-status');
+  ordEl.innerHTML = (buyBelow !== null || sellAbove !== null) ? `<div style="display:flex; justify-content:space-between; align-items:center;"><span class="order-active-tag">Aktif: ${buyBelow?'Al ≤ '+buyBelow:''} ${sellAbove?'| Sat ≥ '+sellAbove:''}</span><button class="btn btn-sm" style="background:#262e3d; margin-top:6px;" onclick="clearDetailAutoOrder()">İptal</button></div>` : '';
+  const list = chartTF === '1m' ? [...candles1m, currCandle] : candles1M;
+  drawCandlestickChart(document.getElementById('dv-canvas'), list, avgCost);
+  const lastC = list[list.length - 1];
+  if (lastC) document.getElementById('dv-ohlc').innerText = `A: ${fmt(lastC.o)} | Y: ${fmt(lastC.h)} | D: ${fmt(lastC.l)} | K: ${fmt(lastC.c)}`;
+}
+
+function updateTopBar() {
+  const inc = getIncomeBreakdown(), nw = getNetWorth(), rank = getPlayerRank(nw), info = getPlayerLevelInfo(nw);
+  document.getElementById('ui-empire-tier').innerText = getEmpireTierName(nw);
+  document.getElementById('ui-cash').innerText = fmt(state.cash);
+  document.getElementById('ui-passive').innerText = fmt(inc.total) + '/sa';
+  document.getElementById('ui-networth').innerText = fmt(nw);
+  document.getElementById('ui-rank').innerText = '#' + rank.toLocaleString('tr-TR');
+  document.getElementById('ui-src-biz').innerText = fmt(inc.biz) + '/sa';
+  document.getElementById('ui-src-div').innerText = fmt(inc.div) + '/sa';
+  document.getElementById('ui-src-rig').innerText = fmt(inc.rig) + '/sa';
+  document.getElementById('ui-src-emp').innerText = fmt(inc.emp) + '/sa';
+  document.getElementById('ui-candle-countdown').innerText = `Mum: ${CANDLE_INTERVAL_SEC - state.candleTick}s`;
+  document.getElementById('ui-player-lvl').innerText = `SV. ${info.lvl}`;
+  document.getElementById('ui-lvl-next').innerText = info.lvl >= 100 ? 'Zirve' : `Sonraki: ${fmt(info.nextThresh)}`;
+  document.getElementById('ui-lvl-bar').style.width = info.pct.toFixed(1) + '%';
+  document.getElementById('ui-fee-info').innerText = `Komisyon: %${(getFeeRate()*100).toFixed(2)}`;
+}
+
+function renderClickTab() {
+  const { lvl } = getPlayerLevelInfo(getNetWorth());
+  document.getElementById('ui-click-power').innerText = '+' + fmt(getClickPower()) + ' / tık';
+  document.getElementById('ui-click-lvl').innerText = state.clickLevel + 1;
+  document.getElementById('ui-click-gen-lvl').innerText = lvl;
+  const btn = document.getElementById('btn-up-click'), btnMax = document.getElementById('btn-up-click-max'), nextLbl = document.getElementById('ui-next-click');
+  if (state.clickLevel >= 49) { nextLbl.innerText = 'MAX'; btn.innerText = 'MAX'; btn.disabled = true; btnMax.disabled = true; }
+  else { const c = getClickUpgradeCost(); nextLbl.innerText = 'Sonraki: ' + fmt(clickLevels[state.clickLevel+1]); btn.innerText = 'Yükselt (' + fmt(c) + ')'; btn.disabled = state.cash < c; btnMax.disabled = state.cash < c; }
+  document.getElementById('ui-crit-lvl').innerText = state.critLevel; document.getElementById('ui-crit-chance').innerText = '%' + Math.round(getCritChance()*100); document.getElementById('ui-crit-mult').innerText = getCritMult()+'x';
+  const critCan = state.critLevel < 20 && state.cash >= getCritUpgradeCost(); document.getElementById('btn-up-crit').disabled = !critCan; document.getElementById('btn-up-crit-max').disabled = !critCan;
+  document.getElementById('ui-dbl-lvl').innerText = state.doubleLevel; document.getElementById('ui-dbl-chance').innerText = '%' + Math.round(getDoubleChance()*100);
+  const dblCan = state.doubleLevel < 20 && state.cash >= getDoubleUpgradeCost(); document.getElementById('btn-up-dbl').disabled = !dblCan; document.getElementById('btn-up-dbl-max').disabled = !dblCan;
+  document.getElementById('trade-upgrades-list').innerHTML = TRADE_UPGRADE_DEFS.map(def => {
+    const lv = state.tradeUpgrades[def.id] || 0, isMax = lv >= def.maxLvl, cost = getTradeUpgradeCost(def.id), can = !isMax && state.cash >= cost;
+    return `<div class="item-row"><div class="item-info"><h4>${def.name} (Sv. ${lv}/${def.maxLvl})</h4><p>${def.desc}</p></div><div class="btn-pair"><button class="btn btn-sm ${can?'btn-cyan':''}" ${can?'':'disabled'} onclick="upgradeTrade(${def.id})">${isMax?'MAX':'Al ('+fmt(cost)+')'}</button><button class="btn btn-sm ${can?'btn-gold':''}" ${can?'':'disabled'} onclick="upgradeTradeMax(${def.id})">MAX</button></div></div>`;
+  }).join('');
+}
+
+function renderBizTab() {
+  const { lvl } = getPlayerLevelInfo(getNetWorth());
+  document.getElementById('biz-list').innerHTML = state.businesses.map(b => {
+    const unlocked = lvl >= b.reqLvl, cost = getBizActionCost(b), can = unlocked && state.cash >= cost;
+    return `<div class="item-row ${unlocked?'':'locked'}"><div class="item-info"><h4>${b.name}</h4><p>${!unlocked?`Sv. ${b.reqLvl} gerekli`:(!b.owned?`Potansiyel: +${fmt(b.baseHourly*getBizMult())}/sa`:`Sv.${b.capLevel} • +${fmt(getBizHourly(b))}/sa`)}</p></div><div class="btn-pair"><button class="btn btn-sm ${can?'btn-green':''}" ${can?'':'disabled'} onclick="buyOrUpgradeBiz(${b.id})">${!unlocked?'🔒':(!b.owned?'Kur':'+1')} (${fmt(cost)})</button><button class="btn btn-sm ${can?'btn-gold':''}" ${can?'':'disabled'} onclick="buyOrUpgradeBizMax(${b.id})">MAX</button></div></div>`;
+  }).join('');
+}
+
+function renderEmpireTab() {
+  const inc = getIncomeBreakdown();
+  document.getElementById('ui-bank-bal').innerText = fmt(state.bankBalance);
+  document.getElementById('ui-prop-inc').innerText = fmt(inc.prop + inc.bank) + '/sa';
+  document.getElementById('ui-prestige-pts').innerText = state.prestigePoints + ` (+%${state.prestigePoints*5})`;
+  document.getElementById('empire-properties-list').innerHTML = EMPIRE_PROPERTY_DEFS.map(def => {
+    const cnt = state.properties[def.id] || 0, c = getPropCost(def), can = state.cash >= c;
+    return `<div class="rich-card ${cnt>0?'owned':''}"><div><div class="rich-tag">Adet: ${cnt}</div><h4>${def.name}</h4><p>${def.desc} • +${fmt(def.hourly)}/sa</p></div><button class="btn btn-sm ${can?'btn-gold':''}" ${can?'':'disabled'} onclick="buyProperty('${def.id}')">Al (${fmt(c)})</button></div>`;
+  }).join('');
+  const gain = getPrestigeGain();
+  document.getElementById('ui-prestige-info').innerText = `Mevcut Prestij: ${state.prestigePoints} hisse (+%${state.prestigePoints*5} tüm gelir). Şimdi Prestij yaparsan +${gain} hisse kazanırsın.`;
+  const pBtn = document.getElementById('btn-do-prestige');
+  pBtn.disabled = gain <= 0;
+  pBtn.innerText = gain > 0 ? `👑 Prestij Yap (+${gain} Hisse Kazan)` : '👑 Prestij İçin 10M+ Servet Gerekir';
+}
+
+function changeStockPage(d) { const alive = getAliveIds(); stockPage = Math.max(0, Math.min(Math.max(1, Math.ceil(alive.length/STOCKS_PER_PAGE))-1, stockPage + d)); renderStocks100k(); }
+function jumpStockSearch() { const v = parseInt(document.getElementById('stock-search-id').value, 10); if (!isNaN(v) && v >= 1 && v <= TOTAL_BOTS) { const pos = getAliveIds().indexOf(v - 1); if (pos !== -1) { stockPage = Math.floor(pos / STOCKS_PER_PAGE); renderStocks100k(); } } }
+function renderStocks100k() {
+  const aliveIds = getAliveIds(), aliveCount = aliveIds.length, totalPages = Math.max(1, Math.ceil(aliveCount / STOCKS_PER_PAGE));
+  stockPage = Math.max(0, Math.min(totalPages - 1, stockPage));
+  document.getElementById('ui-alive-companies').innerText = aliveCount.toLocaleString('tr-TR');
+  document.getElementById('ui-eaten-companies').innerText = state.eatenBots.toLocaleString('tr-TR');
+  document.getElementById('ui-stock-page-info').innerText = aliveCount===0?'Tüm Şirketler Yutuldu!':`Sayfa ${stockPage+1} / ${totalPages.toLocaleString('tr-TR')}`;
+  let html = '';
+  for (let k = stockPage*STOCKS_PER_PAGE; k < Math.min(aliveCount, (stockPage+1)*STOCKS_PER_PAGE); k++) {
+    const i = aliveIds[k], p = stockPrices[i], owned = state.stockPositions[i]?.owned || 0, rem = Math.max(0, stockSupplies[i] - owned);
+    html += `<div class="asset-list-card" onclick="openStockDetail(${i})"><div><div><span class="asset-name">${getCompanyCode(i)}</span><span class="badge badge-stock">ŞİRKET</span></div><div style="font-size:11px; color:var(--muted); margin-top:2px;">${getCompanyName(i)} • Kalan: ${rem.toLocaleString('tr-TR')} lot</div>${owned>0?`<div style="font-size:10px; color:var(--gold);">Elinde: ${owned.toLocaleString('tr-TR')} lot</div>`:''}</div><div style="text-align:right;"><div class="price-tag">${fmt(p)}</div><div style="font-size:10px; color:var(--cyan);">Mum Grafik ↗</div></div></div>`;
+  }
+  document.getElementById('stocks-list').innerHTML = html || '<div style="text-align:center; color:var(--gold); font-weight:900; padding:18px;">👑 Tüm 100.000 şirket yutuldu!</div>';
+}
+
+function renderMarkets() {
+  const q = (document.getElementById('crypto-search')?.value || '').toLowerCase();
+  let cHtml = '', mHtml = '';
+  state.assets.forEach((a, idx) => {
+    const diff = ((a.price - a.prevPrice) / Math.max(0.0001, a.prevPrice)) * 100, isUp = diff >= 0;
+    const card = `<div class="asset-list-card" onclick="openAssetDetail(${idx})"><div><div><span class="asset-name">${a.id}</span><span class="badge ${a.type==='crypto'?'badge-crypto':'badge-metal'}">${a.type==='crypto'?'KRİPTO':'MADEN'}</span></div><div style="font-size:11px; color:var(--muted); margin-top:2px;">${a.name} • Kalan: ${fmtNum(Math.max(0, a.totalSupply - a.owned), a.unit)}</div>${a.owned>0?`<div style="font-size:10px; color:var(--gold);">Elinde: ${fmtNum(a.owned, a.unit)}</div>`:''}</div><div style="text-align:right;"><div class="price-tag ${isUp?'up':'down'}">${fmt(a.price)}</div><div style="font-size:10px;" class="${isUp?'up':'down'}">${isUp?'▲':'▼'} %${Math.abs(diff).toFixed(2)}</div></div></div>`;
+    if (a.type === 'crypto') { if (!q || a.id.toLowerCase().includes(q) || a.name.toLowerCase().includes(q)) cHtml += card; } else mHtml += card;
+  });
+  document.getElementById('crypto-list').innerHTML = cHtml; document.getElementById('metals-list').innerHTML = mHtml;
+}
+function renderMiningRigs() {
+  document.getElementById('mining-rigs-list').innerHTML = state.rigs.map(r => {
+    const c = getRigCost(r), can = state.cash >= c;
+    return `<div class="item-row"><div class="item-info"><h4>${r.name} (${r.count})</h4><p>+${fmtNum(r.count*r.coinPerSec*getRigMult()*3600, r.coinId)}/sa</p></div><div class="btn-pair"><button class="btn btn-sm ${can?'btn-purple':''}" ${can?'':'disabled'} onclick="buyRig('${r.id}')">Kur (${fmt(c)})</button><button class="btn btn-sm ${can?'btn-gold':''}" ${can?'':'disabled'} onclick="buyRigMax('${r.id}')">MAX</button></div></div>`;
+  }).join('');
+}
+function switchCryptoSub(m) { document.getElementById('crypto-mkt-panel').style.display = m==='mkt'?'block':'none'; document.getElementById('crypto-mine-panel').style.display = m==='mine'?'block':'none'; }
+function setBotView(m) { botViewMode = m; botPage = 0; renderBotsTab(); }
+function changeBotPage(d) { const alive = getAliveIds(); botViewMode = 'page'; botPage = Math.max(0, Math.min(Math.max(1, Math.ceil(alive.length/BOTS_PER_PAGE))-1, botPage + d)); renderBotsTab(); }
+function renderBotsTab() {
+  const nw = getNetWorth(), rank = getPlayerRank(nw), { lvl } = getPlayerLevelInfo(nw), aliveIds = getAliveIds(), aliveCount = aliveIds.length, totalPages = Math.max(1, Math.ceil(aliveCount / BOTS_PER_PAGE));
+  botPage = Math.max(0, Math.min(totalPages - 1, botPage));
+  document.getElementById('ui-bot-count-lbl').innerText = aliveCount.toLocaleString('tr-TR') + ' Aktif';
+  document.getElementById('ui-eaten-count').innerText = state.eatenBots.toLocaleString('tr-TR');
+  document.getElementById('ui-bot-page-info').innerText = aliveCount===0?'Lider Sensin!':`Sayfa ${botViewMode==='top'?1:(botPage+1)} / ${totalPages.toLocaleString('tr-TR')}`;
+  let start = botViewMode==='top'?0:(botViewMode==='around'?Math.max(0, rank-11):botPage*BOTS_PER_PAGE), end = Math.min(aliveCount, start+BOTS_PER_PAGE), rows = [], me = false;
+  for (let k = start; k < end; k++) { const i = aliveIds[k], dr = k + 1; if (!me && dr === rank) { rows.push({ isMe: true, rank, name: `SEN (Sv. ${lvl})`, wealth: nw }); me = true; } rows.push({ isMe: false, rank: dr, name: getBotName(i), wealth: botWealths[i] }); }
+  if (!me && (botViewMode === 'around' || aliveCount === 0)) rows.push({ isMe: true, rank, name: `SEN (Sv. ${lvl})`, wealth: nw });
+  document.getElementById('bot-list').innerHTML = rows.map(r => `<div class="bot-row ${r.isMe?'me':(r.rank<=3?'top3':'')}"><div class="bot-rank">#${r.rank.toLocaleString('tr-TR')}</div><div class="bot-details"><div>${r.name}</div><small>${r.isMe?'Senin Servetin':'Aktif Rakip'}</small></div><div style="font-weight:800; font-size:12px;">${fmt(r.wealth)}</div></div>`).join('');
+}
+
+function renderAll() { updateTopBar(); renderClickTab(); renderBizTab(); renderEmpireTab(); renderStocks100k(); renderMarkets(); renderMiningRigs(); renderBotsTab(); }
+function switchTab(name, btn) { document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active')); document.querySelectorAll('.nav button').forEach(b => b.classList.remove('active')); document.getElementById('tab-' + name).classList.add('active'); btn.classList.add('active'); renderAll(); }
+
+loadGame(); renderAll();
+setInterval(() => simulateMarketStep(1, true), 1000);
+setInterval(saveGame, 10000);
+</script>
+<script>
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("./sw.js").catch(() => {});
+  });
+}
+</script>
+</body>
+</html>
