@@ -304,7 +304,7 @@
       <div class="float-msg" id="ui-click-fx"></div>
       <div class="ac-alert" id="ui-ac-alert">⚠️ Oto tıklayıcı kullanıyorsun! (1-25 ms hız tespit edildi)</div>
       <p style="font-size:11px; color:var(--muted); margin-top:6px;">
-        Tıklama Gücü Sv.: <b id="ui-click-lvl" style="color:var(--text)">1</b> / 50 • Genel Seviye: <b id="ui-click-gen-lvl" style="color:#8ab8ff">1</b>
+        Tıklama Gücü Sv.: <b id="ui-click-lvl" style="color:var(--text)">1</b> / 100 • Genel Seviye: <b id="ui-click-gen-lvl" style="color:#8ab8ff">1</b>
       </p>
     </div>
 
@@ -598,11 +598,11 @@ function fmtNum(q, unit = '') {
 }
 
 const clickLevels = [];
-for (let i = 0; i < 50; i++) {
-  if (i === 0) clickLevels.push(0.01);
-  else if (i === 49) clickLevels.push(5000);
+for (let i = 0; i < 100; i++) {
+  if (i === 0) clickLevels.push(0.05);
+  else if (i === 99) clickLevels.push(20000);
   else {
-    const rawVal = 0.01 * Math.pow(5000 / 0.01, i / 49);
+    const rawVal = 0.05 * Math.pow(20000 / 0.05, i / 99);
     const step = rawVal < 1 ? 0.01 : (rawVal < 10 ? 0.05 : (rawVal < 100 ? 0.5 : (rawVal < 1000 ? 5 : 25)));
     clickLevels.push(Number(Math.max(clickLevels[i - 1] + 0.01, Math.round(rawVal / step) * step).toFixed(2)));
   }
@@ -679,6 +679,7 @@ function getLevelThreshold(lvl) { return lvl <= 1 ? 0 : 25 * Math.pow(2.15, lvl 
 function getPlayerLevelInfo(nw) {
   let lvl = 1;
   while (lvl < 100 && nw >= getLevelThreshold(lvl + 1)) lvl++;
+  lvl = Math.max(lvl, state.highestLevelSeen || 1); state.highestLevelSeen = lvl;
   const currThresh = getLevelThreshold(lvl), nextThresh = lvl < 100 ? getLevelThreshold(lvl + 1) : currThresh * 2;
   const pct = lvl >= 100 ? 100 : Math.max(0, Math.min(100, ((nw - currThresh) / Math.max(1, nextThresh - currThresh)) * 100));
   return { lvl, nextThresh, pct };
@@ -799,7 +800,7 @@ function loadGame() {
       state.bankBalance = p.bankBalance ?? 0;
       state.prestigePoints = p.prestigePoints ?? 0;
       if (p.properties) state.properties = { ...state.properties, ...p.properties };
-      state.clickLevel = Math.min(49, p.clickLevel ?? 0);
+      state.clickLevel = Math.min(99, p.clickLevel ?? 0);
       state.critLevel = Math.min(20, p.critLevel ?? 0);
       state.doubleLevel = Math.min(20, p.doubleLevel ?? 0);
       if (Array.isArray(p.tradeUpgrades) && p.tradeUpgrades.length === 10) state.tradeUpgrades = p.tradeUpgrades.map(v => Math.min(10, Math.max(0, v || 0)));
@@ -841,7 +842,7 @@ function saveGame() {
 }
 
 function getClickPower() { return clickLevels[state.clickLevel] * getPrestigeMult(); }
-function getClickUpgradeCost() { return state.clickLevel >= 49 ? Infinity : clickLevels[state.clickLevel] * 22 * Math.pow(1.22, state.clickLevel); }
+function getClickUpgradeCost() { return state.clickLevel >= 99 ? Infinity : clickLevels[state.clickLevel] * 14 * Math.pow(1.045, state.clickLevel); }
 function getCritChance() { return Math.min(0.60, state.critLevel * 0.03); }
 function getCritMult() { return 3 + Math.floor(state.critLevel / 5); }
 function getDoubleChance() { return Math.min(0.60, state.doubleLevel * 0.03); }
@@ -893,13 +894,7 @@ function getPrestigeGain() {
 function doPrestige() {
   const gain = getPrestigeGain(); if (gain <= 0) return;
   state.prestigePoints += gain;
-  state.cash = 0; state.bankBalance = 0; state.clickLevel = 0; state.critLevel = 0; state.doubleLevel = 0;
-  state.tradeUpgrades = [0,0,0,0,0,0,0,0,0,0];
-  state.properties = { penthouse: 0, yacht: 0, jet: 0, island: 0 };
-  state.stockPositions = {};
-  state.businesses.forEach(b => { b.owned = false; b.capLevel = 1; });
-  state.rigs.forEach(r => r.count = 0);
-  state.assets.forEach(a => { a.owned = 0; a.avgCost = 0; });
+  state.cash *= 0.25; state.bankBalance *= 0.25;
   saveGame(); renderAll();
 }
 
@@ -911,17 +906,17 @@ function showAutoClickerWarning() {
 }
 function doClick() {
   const now = performance.now();
-  if (lastClickTime > 0) { const dt = now - lastClickTime; fastClickStreak = (dt >= 0.5 && dt <= 25) ? fastClickStreak + 1 : Math.max(0, fastClickStreak - 1); }
+  if (lastClickTime > 0) { const dt = now - lastClickTime; fastClickStreak = (dt >= 0.5 && dt <= 12) ? fastClickStreak + 1 : Math.max(0, fastClickStreak - 1); }
   lastClickTime = now;
-  if (fastClickStreak >= 3) { showAutoClickerWarning(); return; }
+  if (fastClickStreak >= 6) { showAutoClickerWarning(); return; }
   let hits = Math.random() < getDoubleChance() ? 2 : 1, totalGain = 0, anyCrit = false;
   for (let h = 0; h < hits; h++) { let g = getClickPower(); if (Math.random() < getCritChance()) { g *= getCritMult(); anyCrit = true; } totalGain += g; }
   state.cash += totalGain; state.totalClicks += hits;
   document.getElementById('ui-click-fx').innerText = (hits===2?'ÇİFT VURUŞ • ':'')+(anyCrit?'KRİTİK • ':'')+`+${fmt(totalGain)}`;
   updateTopBar(); renderClickTab();
 }
-function upgradeClick() { const c = getClickUpgradeCost(); if (state.cash >= c && state.clickLevel < 49) { state.cash -= c; state.clickLevel++; saveGame(); renderAll(); } }
-function upgradeClickMax() { let b = 0; while (state.clickLevel < 49 && state.cash >= getClickUpgradeCost()) { state.cash -= getClickUpgradeCost(); state.clickLevel++; b++; } if (b) { saveGame(); renderAll(); } }
+function upgradeClick() { const c = getClickUpgradeCost(); if (state.cash >= c && state.clickLevel < 99) { state.cash -= c; state.clickLevel++; saveGame(); renderAll(); } }
+function upgradeClickMax() { let b = 0; while (state.clickLevel < 99 && state.cash >= getClickUpgradeCost()) { state.cash -= getClickUpgradeCost(); state.clickLevel++; b++; } if (b) { saveGame(); renderAll(); } }
 function upgradeCrit() { const c = getCritUpgradeCost(); if (state.cash >= c && state.critLevel < 20) { state.cash -= c; state.critLevel++; saveGame(); renderAll(); } }
 function upgradeCritMax() { let b = 0; while (state.critLevel < 20 && state.cash >= getCritUpgradeCost()) { state.cash -= getCritUpgradeCost(); state.critLevel++; b++; } if (b) { saveGame(); renderAll(); } }
 function upgradeDouble() { const c = getDoubleUpgradeCost(); if (state.cash >= c && state.doubleLevel < 20) { state.cash -= c; state.doubleLevel++; saveGame(); renderAll(); } }
@@ -1113,7 +1108,7 @@ function renderClickTab() {
   document.getElementById('ui-click-lvl').innerText = state.clickLevel + 1;
   document.getElementById('ui-click-gen-lvl').innerText = lvl;
   const btn = document.getElementById('btn-up-click'), btnMax = document.getElementById('btn-up-click-max'), nextLbl = document.getElementById('ui-next-click');
-  if (state.clickLevel >= 49) { nextLbl.innerText = 'MAX'; btn.innerText = 'MAX'; btn.disabled = true; btnMax.disabled = true; }
+  if (state.clickLevel >= 99) { nextLbl.innerText = 'MAX'; btn.innerText = 'MAX'; btn.disabled = true; btnMax.disabled = true; }
   else { const c = getClickUpgradeCost(); nextLbl.innerText = 'Sonraki: ' + fmt(clickLevels[state.clickLevel+1]); btn.innerText = 'Yükselt (' + fmt(c) + ')'; btn.disabled = state.cash < c; btnMax.disabled = state.cash < c; }
   document.getElementById('ui-crit-lvl').innerText = state.critLevel; document.getElementById('ui-crit-chance').innerText = '%' + Math.round(getCritChance()*100); document.getElementById('ui-crit-mult').innerText = getCritMult()+'x';
   const critCan = state.critLevel < 20 && state.cash >= getCritUpgradeCost(); document.getElementById('btn-up-crit').disabled = !critCan; document.getElementById('btn-up-crit-max').disabled = !critCan;
@@ -1210,5 +1205,101 @@ if ("serviceWorker" in navigator) {
   });
 }
 </script>
+<style>
+.nav{display:flex!important;overflow-x:auto}.nav button{flex:0 0 15%;min-width:58px}
+body.g0 *{box-shadow:none!important;animation:none!important;transition:none!important;backdrop-filter:none!important;text-shadow:none!important}
+body.g1 *{animation:none!important}body.nofx #ui-click-fx{visibility:hidden}
+.rx-row{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0}.rx-row .btn,.rx-row select,.rx-row input{flex:1 1 auto}
+.rx-row select,.rx-row input{background:#111a28;color:var(--text);border:1px solid #2a3a55;border-radius:8px;padding:8px}
+</style>
+<script>
+(()=>{
+const L=localStorage,K='rm_x1',$=id=>document.getElementById(id);
+const KS='casino,quests,achievements,league,season,auto,settings,name,sound,vibration,effects,graphics,language,country,crystal,bet,win,lose'.split(',');
+const LN={tr:['Türkçe','Kumarhane|Görevler|Başarımlar|Lig|Sezon|Oto Üretim|Ayarlar|İsim|Ses|Titreşim|Efekt|Grafik|Dil|Ülke|Kristal|Bahis|Kazandın|Kaybettin'],
+en:['English','Casino|Quests|Achievements|League|Season|Auto|Settings|Name|Sound|Vibration|Effects|Graphics|Language|Country|Crystal|Bet|You win|You lose'],
+es:['Español','Casino|Misiones|Logros|Liga|Temporada|Auto|Ajustes|Nombre|Sonido|Vibración|Efectos|Gráficos|Idioma|País|Cristal|Apuesta|Ganaste|Perdiste'],
+de:['Deutsch','Casino|Aufgaben|Erfolge|Liga|Saison|Auto|Einstellungen|Name|Ton|Vibration|Effekte|Grafik|Sprache|Land|Kristall|Einsatz|Gewonnen|Verloren'],
+fr:['Français','Casino|Quêtes|Succès|Ligue|Saison|Auto|Réglages|Nom|Son|Vibration|Effets|Graphismes|Langue|Pays|Cristal|Mise|Gagné|Perdu'],
+pt:['Português','Cassino|Missões|Conquistas|Liga|Temporada|Auto|Ajustes|Nome|Som|Vibração|Efeitos|Gráficos|Idioma|País|Cristal|Aposta|Ganhou|Perdeu'],
+ru:['Русский','Казино|Задания|Достижения|Лига|Сезон|Авто|Настройки|Имя|Звук|Вибрация|Эффекты|Графика|Язык|Страна|Кристалл|Ставка|Победа|Проигрыш'],
+ar:['العربية','كازينو|مهام|إنجازات|دوري|موسم|تلقائي|إعدادات|الاسم|الصوت|الاهتزاز|المؤثرات|الرسوميات|اللغة|البلد|كريستال|رهان|ربحت|خسرت'],
+id:['Indonesia','Kasino|Misi|Pencapaian|Liga|Musim|Otomatis|Pengaturan|Nama|Suara|Getar|Efek|Grafis|Bahasa|Negara|Kristal|Taruhan|Menang|Kalah'],
+it:['Italiano','Casinò|Missioni|Traguardi|Lega|Stagione|Auto|Impostazioni|Nome|Suono|Vibrazione|Effetti|Grafica|Lingua|Paese|Cristallo|Puntata|Hai vinto|Hai perso']};
+let x={name:'',lang:'tr',snd:1,vib:1,fx:1,gfx:2,cr:0,ct:0,co:0,bp:.05,sec:'q',pg:0,sn:'',s:{w:0,b:0,q:0,v:0},ql:{},qd:'',qb:{},a:{},u:Array(50).fill(0)};
+try{Object.assign(x,JSON.parse(L.getItem(K)||'{}'))}catch(e){}
+const sv=()=>L.setItem(K,JSON.stringify(x));
+const t=k=>LN[x.lang][1].split('|')[KS.indexOf(k)];
+const lv=()=>getPlayerLevelInfo(getNetWorth()).lvl;
+const FL=['🇹🇷','🇺🇸','🇩🇪','🇬🇧','🇫🇷','🇪🇸','🇧🇷','🇷🇺','🇯🇵','🇸🇦'];
+function sfx(k){if(!x.snd)return;try{const c=sfx.c||(sfx.c=new(window.AudioContext||window.webkitAudioContext)());(k=='w'?[520,660,880]:k=='l'?[200,150]:[700]).forEach((f,i)=>{const o=c.createOscillator(),g=c.createGain();o.type='triangle';o.frequency.value=f;g.gain.value=.08;o.connect(g);g.connect(c.destination);const s=c.currentTime+i*.09;o.start(s);o.stop(s+(k=='c'?.04:.12))})}catch(e){}}
+const vb=n=>{if(x.vib&&navigator.vibrate)navigator.vibrate(n)};
+const dc=window.doClick;window.doClick=function(){dc();sfx('c');vb(8)};
+// ---- casino
+const RED=[1,3,5,7,9,12,14,16,18,19,21,23,25,27,30,32,34,36],EM=['🍒','🍋','🔔','💎','7️⃣'],PM=[3,4,6,10,25];
+let bj=null;
+const bAmt=()=>Math.floor(state.cash*x.bp*100)/100;
+function bet(){const b=bAmt();if(b<0.01||b>state.cash)return 0;state.cash-=b;return b}
+function fin(b,m,txt){state.cash+=b*m;x.s.b++;if(m>1)x.s.w++;sfx(m>1?'w':m<1?'l':'c');vb(m>1?[30,40,30]:20);saveGame();updateTopBar();sv();bj=null;rC(txt+' — '+(m>1?`✅ ${t('win')} +${fmt(b*(m-1))}`:m==1?'↔':`❌ ${t('lose')} -${fmt(b)}`))}
+const cd=()=>Math.min(10,1+Math.floor(Math.random()*13)),vl=h=>{const s=h.reduce((a,b)=>a+b,0);return h.includes(1)&&s+10<=21?s+10:s};
+const RX=window.RX={
+bp(p){x.bp=p;rC()},
+rl(c){const b=bet();if(!b)return rC('—');const n=Math.floor(Math.random()*37),r=RED.includes(n),k=n==0?'g':r?'r':'k';fin(b,k!=c?0:c=='g'?36:2,`🎡 ${n} ${n==0?'🟢':r?'🔴':'⚫'}`)},
+sl(){const b=bet();if(!b)return rC('—');const r=[0,0,0].map(()=>Math.floor(Math.random()*5));const m=r[0]==r[1]&&r[1]==r[2]?PM[r[0]]:(r[0]==r[1]||r[1]==r[2]||r[0]==r[2])?1.2:0;fin(b,m,r.map(i=>EM[i]).join(' '))},
+bd(){const b=bet();if(!b)return rC('—');bj={b,p:[cd(),cd()],d:[cd(),cd()]};if(vl(bj.p)==21)return fin(b,2.5,'🃏 21!');rC()},
+bh(){bj.p.push(cd());if(vl(bj.p)>21)fin(bj.b,0,`🃏 ${vl(bj.p)}`);else rC()},
+bs(){while(vl(bj.d)<17)bj.d.push(cd());const p=vl(bj.p),d=vl(bj.d);fin(bj.b,d>21||p>d?2:p==d?1:0,`🃏 ${p} vs ${d}`)}};
+function rC(msg){const ch=[.01,.05,.1,.25,.5].map(p=>`<button class="btn btn-sm ${x.bp==p?'btn-gold':''}" onclick="RX.bp(${p})">${p*100}%</button>`).join('');
+const B=(f,l)=>`<button class="btn btn-sm" onclick="RX.${f}">${l}</button>`;
+$('tab-casino').innerHTML=`<div class="card"><div class="card-title"><span>🎰 ${t('casino')}</span><span>${t('bet')}: ${fmt(bj?bj.b:bAmt())}</span></div><div class="rx-row">${ch}</div><div class="float-msg">${msg||''}</div></div>
+<div class="card"><div class="card-title"><span>🎡 Rulet</span></div><div class="rx-row">${B("rl('r')",'🔴 x2')+B("rl('k')",'⚫ x2')+B("rl('g')",'🟢 x36')}</div></div>
+<div class="card"><div class="card-title"><span>🎰 Slot</span></div><div class="rx-row">${B('sl()','🎰 SPIN')}</div></div>
+<div class="card"><div class="card-title"><span>🃏 Blackjack</span></div>${bj?`<div class="float-msg">Sen: ${bj.p.join(' ')} (${vl(bj.p)}) • Krupiye: ${bj.d[0]} ?</div><div class="rx-row">${B('bh()','Kart')+B('bs()','Dur')}</div>`:`<div class="rx-row">${B('bd()','Dağıt')}</div>`}</div>`}
+// ---- quests / achievements / leagues / season / auto
+const QD=[['👆',300,3,()=>state.totalClicks,'c'],['🏆',3,5,()=>x.s.w,'w'],['🎲',10,4,()=>x.s.b,'b'],['💠',1,3,()=>x.s.v,'v']];
+const G=[['👆',()=>state.totalClicks,[10,100,500,2e3,5e3,1e4,3e4,1e5,3e5,1e6]],['⭐',lv,[2,5,10,15,20,30,40,50,75,100]],['💰',getNetWorth,[100,1e3,1e4,1e5,1e6,1e8,1e10,1e12,1e15,1e20]],['🏆',()=>x.s.w,[1,5,10,25,50,100,250,500,1e3,2500]],['🎲',()=>x.s.b,[1,10,25,50,100,250,500,1e3,2500,5e3]],['💠',()=>x.ct,[1,5,10,25,50,100,250,500,1e3,5e3]],['📋',()=>x.s.q,[1,3,7,14,30,50,75,100,150,200]],['🤖',()=>x.u.reduce((a,b)=>a+b,0),[1,10,25,50,100,250,500,1e3,2e3,4e3]],['🐋',()=>state.eatenBots,[1,3,5,10,25,50,100,250,500,1e3]],['👑',()=>state.prestigePoints,[1,2,4,6,8,12,16,20,30,50]]];
+const LG=['Bronze','Silver','Gold','Platinum','Diamond','Master','Grandmaster','Champion','Legend','Emperor'],LT=[0,10,50,150,400,1000,2500,6000,15000,40000];
+const league=()=>{let i=0;LT.forEach((v,j)=>{if(x.ct>=v)i=j});return i};
+const cc=()=>Math.max(50,0.002*getLevelThreshold(lv()));
+const ug=i=>0.05*Math.pow(2.5,i),uc=i=>ug(i)*90*Math.pow(1.065,x.u[i]);
+const UN=['Tıklayıcı','Robot','Drone','Yapay Zeka','Kuantum'];
+const skey=()=>new Date().toISOString().slice(0,7);
+Object.assign(RX,{
+sec(s){x.sec=s;x.pg=0;rH()},pg(d){x.pg=Math.max(0,Math.min(4,x.pg+d));rH()},
+cq(i){const q=QD[i];if(x.ql[i]||q[3]()-(x.qb[q[4]]||0)<q[1])return;x.ql[i]=1;x.cr+=q[2];x.ct+=q[2];x.s.q++;sfx('w');sv();rH()},
+cv(n){for(let i=0;i<n&&state.cash>=cc();i++){state.cash-=cc();x.cr++;x.ct++;x.s.v++}sv();saveGame();updateTopBar();rH()},
+bu(i,n){for(let k=0;k<n&&x.u[i]<100&&state.cash>=uc(i);k++){state.cash-=uc(i);x.u[i]++}sv();saveGame();updateTopBar();rH()}});
+function rH(){const S=[['q','📋 '+t('quests')],['a','🏆'],['l','💠 '+t('league')],['s','🌍 '+t('season')],['u','🤖 '+t('auto')]];
+let h=`<div class="card"><div class="card-title"><span>${x.name||'Richman'}</span><span>💠 ${x.cr}</span></div><div class="rx-row">${S.map(s=>`<button class="btn btn-sm ${x.sec==s[0]?'btn-gold':''}" onclick="RX.sec('${s[0]}')">${s[1]}</button>`).join('')}</div></div><div class="card">`;
+if(x.sec=='q')h+=QD.map((q,i)=>{const p=Math.min(q[1],q[3]()-(x.qb[q[4]]||0));return `<div class="item-row"><div class="item-info"><h4>${q[0]} ${p}/${q[1]}</h4><p>+${q[2]} 💠</p></div><button class="btn btn-sm" ${x.ql[i]||p<q[1]?'disabled':''} onclick="RX.cq(${i})">${x.ql[i]?'✅':'🎁'}</button></div>`}).join('');
+if(x.sec=='a')h+=G.map((g,gi)=>{const v=g[1](),d=g[2].filter(n=>v>=n).length;return `<div class="item-row"><div class="item-info"><h4>${g[0]} ${d}/10</h4><p>${d<10?'→ '+g[2][d].toLocaleString():'✅'}</p></div></div>`}).join('');
+if(x.sec=='l'){const l=league();h+=`<div class="float-msg">🏅 ${LG[l]} (${l+1}/10) • ${x.ct}/${LT[Math.min(9,l+1)]}</div><div class="item-row"><div class="item-info"><h4>1 💠</h4><p>${fmt(cc())}</p></div><div class="btn-pair"><button class="btn btn-sm" onclick="RX.cv(1)">x1</button><button class="btn btn-sm" onclick="RX.cv(10)">x10</button></div></div>`}
+if(x.sec=='s'){const d=new Date(),end=new Date(d.getFullYear(),d.getMonth()+1,1),tot=Array(10).fill(0);for(let i=0;i<TOTAL_BOTS;i++)if(!botEliminated[i])tot[i%10]+=botWealths[i];tot[x.co]+=getNetWorth();
+h+=`<div class="float-msg">⏳ ${Math.ceil((end-d)/864e5)} gün • #${getPlayerRank(getNetWorth()).toLocaleString()}</div>`+tot.map((v,i)=>[v,i]).sort((a,b)=>b[0]-a[0]).map((a,r)=>`<div class="item-row"><div class="item-info"><h4>${r+1}. ${FL[a[1]]}${a[1]==x.co?' ★':''}</h4><p>${fmt(a[0])}</p></div></div>`).join('')+`<p style="font-size:10px;color:var(--muted)">Top1 1000💠 • 2: 600 • 3: 400 • ≤10: 200 • ≤50: 100 • ≤100: 50</p>`}
+if(x.sec=='u'){const inc=x.u.reduce((a,l,i)=>a+l*ug(i),0)*getGlobalPassiveMult();h+=`<div class="float-msg">+${fmt(inc)}/s</div>`;for(let i=x.pg*10;i<x.pg*10+10;i++)h+=`<div class="item-row"><div class="item-info"><h4>${['🖱️','🤖','🛸','🧠','⚛️'][Math.floor(i/10)]} ${UN[Math.floor(i/10)]} ${i%10+1} (${x.u[i]}/100)</h4><p>+${fmt(ug(i))}/s • ${fmt(uc(i))}</p></div><div class="btn-pair"><button class="btn btn-sm" onclick="RX.bu(${i},1)">x1</button><button class="btn btn-sm" onclick="RX.bu(${i},10)">x10</button></div></div>`;h+=`<div class="rx-row"><button class="btn btn-sm" onclick="RX.pg(-1)">◀</button><button class="btn btn-sm" onclick="RX.pg(1)">▶ ${x.pg+1}/5</button></div>`}
+$('tab-hub').innerHTML=h+'</div>'}
+// ---- settings
+Object.assign(RX,{set(k,v){x[k]=v;if(k=='lang')ap();ap2();sv();rS()},nm(v){x.name=v.slice(0,16);sv()}});
+const tg=(k,l)=>`<button class="btn btn-sm ${x[k]?'btn-gold':''}" onclick="RX.set('${k}',${x[k]?0:1})">${l}: ${x[k]?'ON':'OFF'}</button>`;
+function rS(){$('tab-set').innerHTML=`<div class="card"><div class="card-title"><span>⚙️ ${t('settings')}</span></div>
+<div class="rx-row"><input value="${x.name}" maxlength="16" placeholder="${t('name')}" oninput="RX.nm(this.value)"></div>
+<div class="rx-row">${tg('snd','🔊 '+t('sound'))+tg('vib','📳 '+t('vibration'))+tg('fx','✨ '+t('effects'))}</div>
+<div class="rx-row"><select onchange="RX.set('gfx',+this.value)">${['Low','Medium','High'].map((n,i)=>`<option value="${i}" ${x.gfx==i?'selected':''}>${t('graphics')}: ${n}</option>`).join('')}</select></div>
+<div class="rx-row"><select onchange="RX.set('lang',this.value)">${Object.keys(LN).map(k=>`<option value="${k}" ${x.lang==k?'selected':''}>${LN[k][0]}</option>`).join('')}</select>
+<select onchange="RX.set('co',+this.value)">${FL.map((f,i)=>`<option value="${i}" ${x.co==i?'selected':''}>${f}</option>`).join('')}</select></div></div>`}
+function ap2(){document.body.classList.remove('g0','g1');if(x.gfx<2)document.body.classList.add('g'+x.gfx);document.body.classList.toggle('nofx',!x.fx)}
+// ---- boot
+const nav=document.querySelector('.nav'),host=$('tab-click').parentNode;
+[['casino','🎰'],['hub','🏆'],['set','⚙️']].forEach(a=>{const b=document.createElement('button');b.id='nb-'+a[0];b.onclick=function(){switchTab(a[0],this)};nav.appendChild(b);const d=document.createElement('div');d.id='tab-'+a[0];d.className='tab-content';host.appendChild(d)});
+function ap(){[['casino','🎰','casino'],['hub','🏆','quests'],['set','⚙️','settings']].forEach(a=>$('nb-'+a[0]).innerHTML=`<span>${a[1]}</span>${t(a[2])}`)}
+const st=window.switchTab;window.switchTab=function(n,b){st(n,b);({casino:rC,hub:rH,set:rS})[n]&&({casino:rC,hub:rH,set:rS})[n]()};
+function chk(){const d=new Date().toDateString();if(x.qd!=d){x.qd=d;x.ql={};x.qb={c:state.totalClicks,w:x.s.w,b:x.s.b,v:x.s.v}}
+const k=skey();if(x.sn&&x.sn!=k){const r=getPlayerRank(getNetWorth()),g=r==1?1000:r==2?600:r==3?400:r<=10?200:r<=50?100:r<=100?50:0;x.cr+=g;x.ct+=g;if(g)setTicker(`🌍 Sezon ödülü: +${g} 💠`)}x.sn=k;
+G.forEach((g,gi)=>{const v=g[1]();g[2].forEach((n,j)=>{const id=gi*10+j;if(!x.a[id]&&v>=n){x.a[id]=1;x.cr+=j+1;x.ct+=j+1;sfx('w');setTicker(`🏆 ${g[0]} ${j+1}/10 +${j+1} 💠`)}})})}
+let n=0;setInterval(()=>{const i=x.u.reduce((a,l,j)=>a+l*ug(j),0);if(i>0)state.cash+=i*getGlobalPassiveMult();chk();if(++n%5==0)sv()},1000);
+ap();ap2();chk();
+})();
+</script>
+
 </body>
 </html>
